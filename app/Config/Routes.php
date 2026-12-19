@@ -16,3 +16,4 @@ $routes->post('/pesanan', 'Pesanan::buat');
 $routes->get('/pesanan/(:segment)/bayar', 'Pesanan::bayar/$1');
 $routes->get('/pesanan/(:segment)/status', 'Pesanan::status/$1');
 $routes->post('/webhook/midtrans', 'Webhook::midtrans');
+$routes->get('/struk/(:segment)', 'Struk::index/$1');
