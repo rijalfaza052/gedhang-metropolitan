@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@source "../../app/Views";
+
+@layer base {
+    html {
+        scroll-behavior: auto;
+    }
+
+    body {
+        background-color: #FFF9EC;
+        color: #3B1D0A;
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+}

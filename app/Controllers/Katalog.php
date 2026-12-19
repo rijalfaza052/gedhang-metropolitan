@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Models\MenuModel;
+use App\Models\ProdukModel;
+
+class Katalog extends BaseController
+{
+    public function index(): string
+    {
+        return $this->tampilkanKatalog(null);
+    }
+
+    public function produk(string $slug): string
+    {
+        return $this->tampilkanKatalog(strtolower(trim($slug)));
+    }
+
+    private function tampilkanKatalog(?string $slugProduk): string
+    {
+        $produkModel = new ProdukModel();
+        $menuModel   = new MenuModel();
+
+        $daftarProduk   = $produkModel->ambilProdukAktif();
+        $produkTerpilih = null;
+
+        foreach ($daftarProduk as &$produk) {
+            $slug = strtolower((string) preg_replace('/\s+/', '-', trim($produk['nama'])));
+            $produk['slug'] = $slug;
+
+            if (empty($produk['foto_url'])) {
+                $produk['foto_url'] = "assets/images/produk/{$slug}.jpeg";
+            }
+
+            if ($slugProduk !== null && $slugProduk === $slug) {
+                $produkTerpilih = $produk['id'];
+            }
+        }
+        unset($produk);
+
+        // Jika buka /menu biasa dan hanya ada produk aktif, biarkan pelanggan memilih (atau default jika URL /menu/slug)
+        if ($produkTerpilih === null && count($daftarProduk) === 1) {
+            $produkTerpilih = $daftarProduk[0]['id'];
+        }
+
+        $menuPerKelompok = $menuModel->ambilDikelompokkan();
+        foreach ($menuPerKelompok as $kelompok => &$items) {
+            foreach ($items as &$item) {
+                $foto = $menuModel->resolusiFoto($item);
+                $item['foto_path']     = $foto['path'];
+                $item['foto_fallback'] = $foto['fallback'];
+            }
+            unset($item);
+        }
+        unset($items);
+
+        $data = $this->dataLayoutDasar('Katalog Menu - Gedhang Metropolitan');
+        $data['daftarProduk']    = $daftarProduk;
+        $data['produkTerpilih']  = $produkTerpilih;
+        $data['menuPerKelompok'] = $menuPerKelompok;
+
+        return view('katalog/index', $data);
+    }
+}

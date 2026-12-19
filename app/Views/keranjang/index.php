@@ -1,0 +1,216 @@
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('content') ?>
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8">
+        <div>
+            <h1 class="font-bold text-[#3B1D0A]" style="font-size: clamp(1.5rem, 3.5vw, 2.25rem);">
+                Keranjang &amp; Checkout
+            </h1>
+            <p class="mt-1 text-sm text-[#6B3F1D]">
+                Periksa kembali pilihan rasa dan ukuran box sebelum melanjutkan ke pembayaran QRIS.
+            </p>
+        </div>
+        <a href="<?= site_url('menu') ?>"
+           class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-[#E9D9B8] bg-white hover:bg-[#F7ECD4] text-sm font-semibold text-[#3B1D0A] self-start">
+            + Tambah Menu Lain
+        </a>
+    </div>
+
+    <?php if (empty($items)): ?>
+        <div class="rounded-2xl border border-[#E9D9B8] bg-white p-8 sm:p-10 text-center space-y-4">
+            <p class="text-lg font-bold text-[#3B1D0A]">Keranjang belanja masih kosong</p>
+            <p class="text-sm text-[#6B3F1D] max-w-md mx-auto">
+                Pilih Pisang Nugget atau Pisang Lumpia dengan 30 varian rasa favoritmu di halaman Menu.
+            </p>
+            <div>
+                <a href="<?= site_url('menu') ?>"
+                   class="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-[#3B1D0A] font-bold text-sm transition-colors">
+                    Jelajahi Menu
+                </a>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <!-- Kolom Kiri: Daftar Item Keranjang -->
+            <div class="lg:col-span-7 space-y-4">
+                <?php foreach ($items as $item): ?>
+                    <article class="bg-white border border-[#E9D9B8] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                        <img src="<?= base_url($item['foto_path']) ?>"
+                             alt="<?= esc($item['menu']) ?>"
+                             width="96"
+                             height="96"
+                             class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover bg-[#F7ECD4] shrink-0">
+
+                        <div class="flex-1 min-w-0 space-y-1">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-[#881313]">
+                                <?= esc($item['produk']) ?> &middot; Box <?= esc($item['ukuran']) ?>
+                            </p>
+                            <h2 class="text-base font-bold text-[#3B1D0A] truncate">
+                                <?= esc($item['menu']) ?>
+                            </h2>
+                            <p class="text-sm text-[#6B3F1D] tabular-nums">
+                                Rp<?= number_format((int) $item['harga'], 0, ',', '.') ?> / box
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:flex-col sm:items-end gap-3">
+                            <p class="text-base font-bold text-[#3B1D0A] tabular-nums">
+                                Rp<?= number_format((int) $item['subtotal'], 0, ',', '.') ?>
+                            </p>
+
+                            <div class="flex items-center gap-2">
+                                <form action="<?= site_url('keranjang/ubah') ?>" method="post" class="inline-flex items-center border border-[#E9D9B8] rounded-xl overflow-hidden">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="key" value="<?= esc($item['key']) ?>">
+                                    <button type="submit"
+                                            name="jumlah"
+                                            value="<?= max(0, (int) $item['jumlah'] - 1) ?>"
+                                            aria-label="Kurangi jumlah <?= esc($item['menu']) ?>"
+                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#F7ECD4] font-bold text-[#3B1D0A]">
+                                        -
+                                    </button>
+                                    <span class="w-9 text-center text-sm font-bold text-[#3B1D0A] tabular-nums">
+                                        <?= (int) $item['jumlah'] ?>
+                                    </span>
+                                    <button type="submit"
+                                            name="jumlah"
+                                            value="<?= min(50, (int) $item['jumlah'] + 1) ?>"
+                                            aria-label="Tambah jumlah <?= esc($item['menu']) ?>"
+                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#F7ECD4] font-bold text-[#3B1D0A]">
+                                        +
+                                    </button>
+                                </form>
+
+                                <form action="<?= site_url('keranjang/hapus') ?>" method="post">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="key" value="<?= esc($item['key']) ?>">
+                                    <button type="submit"
+                                            class="min-h-[44px] px-3 rounded-xl border border-[#E9D9B8] hover:border-[#881313] hover:text-[#881313] text-xs font-semibold text-[#6B3F1D]">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- Kolom Kanan: Ringkasan & Form Data Pemesanan -->
+            <div class="lg:col-span-5 bg-white border border-[#E9D9B8] rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="border-b border-[#E9D9B8] pb-4 space-y-2">
+                    <h2 class="text-lg font-bold text-[#3B1D0A]">Ringkasan Pesanan</h2>
+                    <div class="flex items-center justify-between text-sm text-[#6B3F1D]">
+                        <span>Total Box</span>
+                        <span class="font-semibold text-[#3B1D0A] tabular-nums"><?= (int) $totalItem ?> box</span>
+                    </div>
+                    <div class="flex items-center justify-between text-base font-bold text-[#3B1D0A]">
+                        <span>Total Pembayaran</span>
+                        <span class="text-lg text-[#881313] tabular-nums">Rp<?= number_format((int) $totalHarga, 0, ',', '.') ?></span>
+                    </div>
+                </div>
+
+                <?php if (! $statusToko['buka']): ?>
+                    <div class="rounded-xl bg-[#881313] text-white p-4 text-xs sm:text-sm leading-relaxed">
+                        Outlet sedang tutup (Jam buka: <?= esc($pengaturan['jam_buka']) ?>). Pemesanan baru dapat dilakukan saat outlet buka.
+                    </div>
+                <?php endif; ?>
+
+                <form action="<?= site_url('pesanan') ?>" method="post" class="space-y-4" data-checkout-form>
+                    <?= csrf_field() ?>
+
+                    <div>
+                        <label for="nama_pemesan" class="block text-sm font-semibold text-[#3B1D0A] mb-1">
+                            Nama Pemesan <span class="text-[#881313]">*</span>
+                        </label>
+                        <input type="text"
+                               id="nama_pemesan"
+                               name="nama_pemesan"
+                               required
+                               maxlength="100"
+                               placeholder="Contoh: Faza"
+                               value="<?= esc(old('nama_pemesan', '')) ?>"
+                               class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E9D9B8] bg-[#FFF9EC] text-sm text-[#3B1D0A] focus:outline-2 focus:outline-[#881313]">
+                    </div>
+
+                    <div>
+                        <label for="no_hp" class="block text-sm font-semibold text-[#3B1D0A] mb-1">
+                            Nomor WhatsApp <span class="text-[#881313]">*</span>
+                        </label>
+                        <input type="tel"
+                               id="no_hp"
+                               name="no_hp"
+                               required
+                               maxlength="20"
+                               placeholder="Contoh: 081234567890"
+                               value="<?= esc(old('no_hp', '')) ?>"
+                               class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E9D9B8] bg-[#FFF9EC] text-sm text-[#3B1D0A] focus:outline-2 focus:outline-[#881313]">
+                    </div>
+
+                    <fieldset class="space-y-2">
+                        <legend class="text-sm font-semibold text-[#3B1D0A]">Metode Pengambilan <span class="text-[#881313]">*</span></legend>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E9D9B8] bg-[#FFF9EC] text-sm font-semibold text-[#3B1D0A] cursor-pointer">
+                                <input type="radio" name="metode_pengambilan" value="ambil" checked class="accent-[#881313]">
+                                <span>Ambil Sendiri</span>
+                            </label>
+                            <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E9D9B8] bg-[#FFF9EC] text-sm font-semibold text-[#3B1D0A] cursor-pointer">
+                                <input type="radio" name="metode_pengambilan" value="gosend" class="accent-[#881313]">
+                                <span>Diantar GoSend</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div data-alamat-gosend class="hidden space-y-3 rounded-xl border border-[#E9D9B8] bg-[#F7ECD4]/60 p-3.5">
+                        <div>
+                            <label for="alamat_kirim" class="block text-sm font-semibold text-[#3B1D0A] mb-1">
+                                Alamat Lengkap Pengantaran <span class="text-[#881313]">*</span>
+                            </label>
+                            <textarea id="alamat_kirim"
+                                      name="alamat_kirim"
+                                      rows="2"
+                                      placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan"
+                                      class="w-full px-3.5 py-2 rounded-xl border border-[#E9D9B8] bg-white text-sm text-[#3B1D0A] focus:outline-2 focus:outline-[#881313]"><?= esc(old('alamat_kirim', '')) ?></textarea>
+                        </div>
+                        <div>
+                            <label for="patokan" class="block text-sm font-semibold text-[#3B1D0A] mb-1">
+                                Patokan Lokasi
+                            </label>
+                            <input type="text"
+                                   id="patokan"
+                                   name="patokan"
+                                   maxlength="150"
+                                   placeholder="Contoh: Sebelah masjid / pagar hitam"
+                                   value="<?= esc(old('patokan', '')) ?>"
+                                   class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E9D9B8] bg-white text-sm text-[#3B1D0A] focus:outline-2 focus:outline-[#881313]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="catatan" class="block text-sm font-semibold text-[#3B1D0A] mb-1">
+                            Catatan Pesanan (Opsional)
+                        </label>
+                        <input type="text"
+                               id="catatan"
+                               name="catatan"
+                               maxlength="200"
+                               placeholder="Contoh: Topping jangan terlalu penuh"
+                               value="<?= esc(old('catatan', '')) ?>"
+                               class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E9D9B8] bg-[#FFF9EC] text-sm text-[#3B1D0A] focus:outline-2 focus:outline-[#881313]">
+                    </div>
+
+                    <button type="submit"
+                            <?= $statusToko['buka'] ? '' : 'disabled' ?>
+                            class="w-full min-h-[48px] px-5 py-3 rounded-xl font-bold text-sm sm:text-base transition-colors <?= $statusToko['buka'] ? 'bg-[#FACC15] hover:bg-[#EAB308] text-[#3B1D0A]' : 'bg-[#E9D9B8] text-[#6B3F1D] cursor-not-allowed' ?>">
+                        <?= $statusToko['buka'] ? 'Lanjut ke Pembayaran QRIS' : 'Outlet Tutup (' . esc($pengaturan['jam_buka']) . ')' ?>
+                    </button>
+                </form>
+            </div>
+        </div>
+    <?php endif; ?>
+</section>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script defer src="<?= base_url('assets/js/keranjang.js') ?>"></script>
+<?= $this->endSection() ?>

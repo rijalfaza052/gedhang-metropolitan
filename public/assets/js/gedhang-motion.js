@@ -1,0 +1,161 @@
+document.addEventListener('DOMContentLoaded', () => {
+    initMobileNav();
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+        return;
+    }
+
+    initLenisAndGsap();
+    initWordReveal();
+    initMotionCards();
+    initHorizontalScrollButtons();
+
+    window.addEventListener('load', () => {
+        if (typeof ScrollTrigger !== 'undefined') {
+            ScrollTrigger.refresh();
+        }
+    });
+});
+
+function initMobileNav() {
+    const toggle = document.getElementById('mobile-nav-toggle');
+    const drawer = document.getElementById('mobile-nav-drawer');
+    if (!toggle || !drawer) return;
+
+    const closeDrawer = () => {
+        drawer.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+    };
+
+    toggle.addEventListener('click', () => {
+        const isOpen = !drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', isOpen);
+        toggle.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', closeDrawer);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !drawer.classList.contains('hidden')) {
+            closeDrawer();
+            toggle.focus();
+        }
+    });
+}
+
+function initLenisAndGsap() {
+    if (typeof Lenis === 'undefined') return;
+
+    const lenis = new Lenis({
+        lerp: 0.1,
+        smoothWheel: true,
+    });
+    window.gedhangLenis = lenis;
+
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+    } else {
+        const raf = (time) => {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+    }
+}
+
+function initWordReveal() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+
+    document.querySelectorAll('[data-animate="words"]').forEach((heading) => {
+        const originalText = heading.textContent.trim();
+        if (!originalText) return;
+
+        heading.setAttribute('aria-label', originalText);
+        const words = originalText.split(/\s+/);
+
+        heading.innerHTML = words
+            .map(
+                (word) =>
+                    `<span class="inline-block overflow-hidden align-bottom mr-[0.26em]"><span class="word-inner inline-block" aria-hidden="true">${escapeHtml(word)}</span></span>`
+            )
+            .join('');
+
+        const targets = heading.querySelectorAll('.word-inner');
+        gsap.from(targets, {
+            yPercent: 105,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.045,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: heading,
+                start: 'top 90%',
+                once: true,
+            },
+        });
+    });
+}
+
+function initMotionCards() {
+    if (typeof window.Motion === 'undefined') return;
+    const { animate, inView, hover } = window.Motion;
+
+    const attachHoverLift = (target) => {
+        hover(target, (element) => {
+            animate(element, { y: -4, scale: 1.01 }, { duration: 0.18 });
+            return () => animate(element, { y: 0, scale: 1 }, { duration: 0.18 });
+        });
+    };
+
+    document.querySelectorAll('[data-animate="card"]').forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(14px)';
+
+        inView(
+            card,
+            () => {
+                if (card.dataset.revealed === '1') return;
+                card.dataset.revealed = '1';
+
+                animate(
+                    card,
+                    { opacity: 1, y: 0 },
+                    { duration: 0.38, delay: Math.min((index % 4) * 0.05, 0.15), easing: 'ease-out' }
+                );
+            },
+            { amount: 0.1 }
+        );
+
+        attachHoverLift(card);
+    });
+
+    document.querySelectorAll('[data-animate="hover"]').forEach((el) => {
+        attachHoverLift(el);
+    });
+}
+
+function initHorizontalScrollButtons() {
+    document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-scroll-target');
+            const direction = btn.getAttribute('data-scroll-dir') === 'prev' ? -280 : 280;
+            const strip = document.getElementById(targetId);
+            if (strip) {
+                strip.scrollBy({ left: direction, behavior: 'smooth' });
+            }
+        });
+    });
+}
+
+function escapeHtml(text) {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return text.replace(/[&<>"']/g, (char) => map[char]);
+}
