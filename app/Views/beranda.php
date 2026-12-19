@@ -1,197 +1,281 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<!-- Bagian 1: Hero Section -->
-<section class="bg-[#F7ECD4] border-b border-[#E9D9B8]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold <?= $statusToko['buka'] ? 'bg-[#FACC15] text-[#3B1D0A]' : 'bg-[#881313] text-white' ?>">
-                <span><?= $statusToko['buka'] ? 'Outlet Sedang Buka' : 'Outlet Tutup Sementara' ?></span>
-                <span>|</span>
-                <span><?= esc($pengaturan['jam_buka']) ?></span>
+<!-- Bagian 1: Hero Dark Cocoa dengan 3D Nugget Box Asli -->
+<section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6]">
+    <!-- Background 3D Box Photo di Sisi Kanan pada Desktop (Fade Transparan Tanpa Garis Sambungan) -->
+    <div class="hidden lg:block absolute inset-y-0 right-0 w-[72%] pointer-events-none"
+         style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%); mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%);">
+        <div class="w-full h-full"
+             style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%);">
+            <img src="<?= base_url('assets/images/hero-gedhang-box.jpeg') ?>"
+                 alt=""
+                 width="1200"
+                 height="900"
+                 fetchpriority="high"
+                 class="w-full h-full object-cover object-center">
+        </div>
+    </div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-10 sm:pt-14 sm:pb-12 lg:pt-16 lg:pb-14">
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+            <!-- Kiri: Tipografi, Status, & CTA -->
+            <div class="lg:col-span-6 space-y-4">
+                <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FFC21A]">
+                    <span class="w-2 h-2 rounded-full <?= $statusToko['buka'] ? 'bg-[#FFC21A]' : 'bg-[#FCA5A5]' ?>"></span>
+                    <span>Pisang Nugget &amp; Pisang Lumpia &middot; <?= $statusToko['buka'] ? 'Buka ' . esc($pengaturan['jam_buka']) : 'Tutup (Buka ' . esc($pengaturan['jam_buka']) . ')' ?></span>
+                </div>
+
+                <div class="relative inline-block">
+                    <h1 class="ts-title text-[#FFF1D6] leading-[0.98]" style="font-size: clamp(2.35rem, 5vw, 3.85rem);">
+                        Gedhang<br>Metropolitan
+                    </h1>
+                    <svg aria-hidden="true" class="hidden sm:block absolute -top-2 -right-8 w-7 h-7 text-[#FFC21A]" viewBox="0 0 32 32" fill="none">
+                        <path d="M6 12L14 5M11 18L24 14M12 24L22 25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <p class="text-xl sm:text-2xl italic font-semibold text-[#FFF1D6] tracking-tight">
+                    Renyah di Luar, 30 Rasa Glaze!
+                </p>
+
+                <p class="text-sm sm:text-base text-[#E8C79B] leading-relaxed max-w-md">
+                    Nikmati olahan pisang hangat dengan topping melimpah pilihan Box M atau L, bayar lewat QRIS, lalu konfirmasi langsung ke WhatsApp outlet.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <a href="<?= site_url('menu') ?>"
+                       class="inline-flex items-center gap-2 justify-center min-h-[48px] px-7 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm sm:text-base shadow-[0_8px_24px_rgba(255,194,26,0.3)] transition-colors focus-visible:outline-2 focus-visible:outline-[#FFF1D6]">
+                        <span>Order Sekarang</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <a href="#tentang-kami"
+                       class="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-full border border-[#E8C79B]/50 hover:bg-[#FFF1D6]/10 text-[#FFF1D6] font-semibold text-sm sm:text-base transition-colors focus-visible:outline-2 focus-visible:outline-[#FFC21A]">
+                        Tentang Kami
+                    </a>
+                </div>
             </div>
 
-            <h1 class="font-bold text-[#3B1D0A] leading-[1.15]" style="font-size: clamp(1.75rem, 4vw, 3rem);">
-                Nikmati Olahan <span class="inline-block px-2 py-0.5 rounded-md bg-[#FACC15] text-[#3B1D0A]">Pisang</span> Favorit, Pesan Praktis dari Rumah
-            </h1>
-
-            <p class="text-sm sm:text-base text-[#6B3F1D] leading-relaxed max-w-xl">
-                Pilih Pisang Nugget atau Pisang Lumpia dengan 30 varian rasa dari kelompok Choco, Tiramisu, Matcha, dan Cheese. Bayar lewat QRIS, lalu konfirmasi pesanan langsung ke WhatsApp outlet.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a href="<?= site_url('menu') ?>"
-                   class="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-[#3B1D0A] font-bold text-sm sm:text-base transition-colors focus-visible:outline-2 focus-visible:outline-[#881313]">
-                    Jelajahi Menu
-                </a>
-                <a href="#tentang-kami"
-                   class="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl border-2 border-[#3B1D0A] hover:bg-[#3B1D0A] hover:text-[#FFF9EC] text-[#3B1D0A] font-semibold text-sm sm:text-base transition-colors focus-visible:outline-2 focus-visible:outline-[#881313]">
-                    Tentang Kami
+            <!-- Kanan (Mobile/Tablet): Foto 3D Box Utuh -->
+            <div class="lg:hidden">
+                <a href="<?= site_url('menu') ?>" data-animate="hover" class="block rounded-3xl overflow-hidden border border-[#E8C79B]/25 shadow-xl">
+                    <img src="<?= base_url('assets/images/hero-gedhang-box.jpeg') ?>"
+                         alt="Kotak Pisang Nugget 3D Gedhang Metropolitan"
+                         width="800"
+                         height="600"
+                         fetchpriority="high"
+                         class="w-full aspect-[4/3] object-cover">
                 </a>
             </div>
         </div>
 
-        <div class="lg:col-span-5">
-            <div data-animate="hover" class="max-w-[420px] mx-auto lg:ml-auto rounded-2xl overflow-hidden shadow-lg border border-[#E9D9B8] bg-white">
-                <img src="<?= base_url('assets/images/menu/choco-peanut.jpeg') ?>"
-                     alt="Kotak Pisang Nugget Choco Peanut Gedhang Metropolitan"
-                     width="600"
-                     height="600"
-                     fetchpriority="high"
-                     class="w-full aspect-square object-cover">
+        <!-- Strip Info 4 Kolom di Bawah Hero -->
+        <div class="mt-10 pt-6 border-t border-[#E8C79B]/20 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm text-[#FFF1D6]">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
+                <span>Pisang Nugget &amp; Lumpia</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
+                <span>30 Pilihan Varian Glaze</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
+                <span>Pembayaran QRIS Instan</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
+                <span>Buka <?= esc($pengaturan['jam_buka']) ?></span>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Bagian 2: Menu Favorit (Horizontal Scroll di Mobile/Tablet) -->
-<section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-    <div class="flex items-end justify-between gap-4 mb-6">
-        <div>
-            <h2 data-animate="words" class="font-bold text-[#3B1D0A]" style="font-size: clamp(1.5rem, 3vw, 2rem);">
-                Menu Favorit
-            </h2>
-            <p class="mt-1 text-sm sm:text-base text-[#6B3F1D]">Pilihan Varian Favorit Pelanggan</p>
+<!-- Bagian 2: Menu Favorit (Warm Cream #FFF9EC) -->
+<section class="bg-[#FFF9EC] text-[#3B1B0B]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="flex items-end justify-between gap-4 mb-7">
+            <div>
+                <h2 data-animate="words" class="ts-title text-[#3B1B0B]" style="font-size: clamp(1.6rem, 3.2vw, 2.25rem);">
+                    Menu Favorit
+                </h2>
+                <p class="mt-1 text-sm sm:text-base text-[#6B3F1D]">Pilihan varian favorit pelanggan.</p>
+            </div>
+
+            <div class="flex items-center gap-2 md:hidden">
+                <button type="button"
+                        data-scroll-target="favorit-strip"
+                        data-scroll-dir="prev"
+                        aria-label="Geser menu favorit ke kiri"
+                        class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8D7B6] bg-white text-[#3B1B0B] font-bold">
+                    &larr;
+                </button>
+                <button type="button"
+                        data-scroll-target="favorit-strip"
+                        data-scroll-dir="next"
+                        aria-label="Geser menu favorit ke kanan"
+                        class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8D7B6] bg-white text-[#3B1B0B] font-bold">
+                    &rarr;
+                </button>
+            </div>
         </div>
 
-        <div class="flex items-center gap-2 md:hidden">
-            <button type="button"
-                    data-scroll-target="favorit-strip"
-                    data-scroll-dir="prev"
-                    aria-label="Geser menu favorit ke kiri"
-                    class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E9D9B8] bg-white text-[#3B1D0A] font-bold">
-                &larr;
-            </button>
-            <button type="button"
-                    data-scroll-target="favorit-strip"
-                    data-scroll-dir="next"
-                    aria-label="Geser menu favorit ke kanan"
-                    class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E9D9B8] bg-white text-[#3B1D0A] font-bold">
-                &rarr;
-            </button>
-        </div>
-    </div>
-
-    <?php if (empty($menuFavorit)): ?>
-        <div class="rounded-2xl border border-[#E9D9B8] bg-white p-6 text-sm text-[#6B3F1D]">
-            Menu favorit belum tersedia saat ini. Silakan lihat daftar menu lengkap di halaman Menu.
-        </div>
-    <?php else: ?>
+        <?php if (empty($menuFavorit)): ?>
+            <div class="rounded-2xl border border-[#E8D7B6] bg-white p-6 text-sm text-[#6B3F1D]">
+                Menu favorit belum tersedia saat ini. Silakan lihat daftar menu lengkap di halaman Menu.
+            </div>
+        <?php else: ?>
             <div id="favorit-strip"
-            class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 md:grid md:grid-cols-4 md:overflow-visible md:pb-0">
-            <?php foreach ($menuFavorit as $item): ?>
-                <a href="<?= site_url('menu') ?>#kelompok-<?= esc(strtolower($item['kelompok'])) ?>"
-                   data-animate="card"
-                   class="snap-start shrink-0 w-[74vw] max-w-[270px] md:w-auto md:max-w-none bg-white border border-[#E9D9B8] rounded-2xl overflow-hidden flex flex-col focus-visible:outline-2 focus-visible:outline-[#881313]">
-                    <img src="<?= base_url($item['foto_path']) ?>"
-                         alt="<?= esc($item['nama']) ?>"
-                         width="400"
-                         height="400"
-                         loading="lazy"
-                         class="w-full aspect-square object-cover bg-[#F7ECD4]">
-                    <div class="p-4 flex-1 flex flex-col justify-between gap-2">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-[#881313]"><?= esc($item['kelompok']) ?></p>
-                            <h3 class="mt-0.5 text-base font-semibold text-[#3B1D0A]"><?= esc($item['nama']) ?></h3>
+                 class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 md:grid md:grid-cols-4 md:overflow-visible md:pb-0">
+                <?php foreach ($menuFavorit as $item): ?>
+                    <a href="<?= site_url('menu') ?>#kelompok-<?= esc(strtolower($item['kelompok'])) ?>"
+                       data-animate="card"
+                       class="snap-start shrink-0 w-[74vw] max-w-[270px] md:w-auto md:max-w-none bg-white border border-[#E8D7B6] hover:border-[#FFC21A] rounded-2xl overflow-hidden shadow-sm transition-colors flex flex-col focus-visible:outline-2 focus-visible:outline-[#881313]">
+                        <img src="<?= base_url($item['foto_path']) ?>"
+                             alt="<?= esc($item['nama']) ?>"
+                             width="400"
+                             height="400"
+                             loading="lazy"
+                             class="w-full aspect-square object-cover bg-[#5C2E11]">
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFF4C4] text-[#5C2E11] text-xs font-semibold">
+                                    <?= esc($item['kelompok']) ?>
+                                </span>
+                                <h3 class="mt-1.5 text-base font-bold text-[#3B1B0B]"><?= esc($item['nama']) ?></h3>
+                            </div>
+                            <p class="text-sm font-semibold text-[#881313] tabular-nums">
+                                Mulai Rp<?= number_format($item['harga_m'], 0, ',', '.') ?>
+                            </p>
                         </div>
-                        <p class="text-sm font-medium text-[#6B3F1D] tabular-nums">
-                            Mulai Rp<?= number_format($item['harga_m'], 0, ',', '.') ?>
-                        </p>
-                    </div>
-                </a>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
 
-    <div class="mt-8 pt-6 border-t border-[#E9D9B8] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <p class="text-sm font-semibold uppercase tracking-wide text-[#881313]">Menu</p>
-            <p class="text-sm text-[#6B3F1D]">Lihat 30 varian rasa lengkap beserta pilihan ukuran M dan L.</p>
-        </div>
-        <a href="<?= site_url('menu') ?>"
-           class="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-[#3B1D0A] font-bold text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#881313]">
-            Jelajahi Menu
-        </a>
-    </div>
-</section>
-
-<!-- Bagian 3: Cara Pesan (3 Langkah Mudah) -->
-<section class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
-    <h2 data-animate="words" class="font-bold text-[#3B1D0A] mb-6" style="font-size: clamp(1.5rem, 3vw, 2rem);">
-        Cara Pesan di Gedhang Metropolitan
-    </h2>
-    <div class="grid gap-6 md:grid-cols-3">
-        <div data-animate="card" class="bg-white border border-[#E9D9B8] rounded-2xl p-6">
-            <p class="text-xl font-bold text-[#881313] tabular-nums">01</p>
-            <h3 class="mt-2 text-lg sm:text-xl font-bold text-[#3B1D0A]">Pilih Varian Menu</h3>
-            <p class="mt-2 text-sm text-[#6B3F1D] leading-relaxed">
-                Pilih Pisang Nugget atau Pisang Lumpia, ukuran box M atau L, dan 1 rasa dari kelompok Choco, Tiramisu, Matcha, atau Cheese.
-            </p>
-        </div>
-        <div data-animate="card" class="bg-white border border-[#E9D9B8] rounded-2xl p-6">
-            <p class="text-xl font-bold text-[#881313] tabular-nums">02</p>
-            <h3 class="mt-2 text-lg sm:text-xl font-bold text-[#3B1D0A]">Isi Data Pemesanan</h3>
-            <p class="mt-2 text-sm text-[#6B3F1D] leading-relaxed">
-                Buka keranjang, isi nama pemesan, lalu pilih ambil di tempat atau diantar GoSend beserta alamat dan patokan.
-            </p>
-        </div>
-        <div data-animate="card" class="bg-white border border-[#E9D9B8] rounded-2xl p-6">
-            <p class="text-xl font-bold text-[#881313] tabular-nums">03</p>
-            <h3 class="mt-2 text-lg sm:text-xl font-bold text-[#3B1D0A]">Bayar QRIS &amp; Konfirmasi WA</h3>
-            <p class="mt-2 text-sm text-[#6B3F1D] leading-relaxed">
-                Selesaikan pembayaran QRIS Midtrans sampai tampil struk LUNAS, lalu tekan Kirim ke WhatsApp outlet.
-            </p>
+        <div class="mt-8 pt-6 border-t border-[#E8D7B6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <p class="text-sm font-bold text-[#881313]">Menu</p>
+                <p class="text-sm text-[#6B3F1D]">Lihat 30 varian rasa lengkap dari kelompok Choco, Tiramisu, Matcha, dan Cheese.</p>
+            </div>
+            <a href="<?= site_url('menu') ?>"
+               class="inline-flex items-center gap-2 justify-center min-h-[44px] px-6 py-2.5 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-[#881313]">
+                <span>Jelajahi Menu</span>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
         </div>
     </div>
 </section>
 
-<!-- Bagian 4: Tentang Kami & Info Outlet -->
-<section id="tentang-kami" class="bg-[#F7ECD4] border-y border-[#E9D9B8]">
+<!-- Bagian 3: Pilihan Olahan Pisang (Soft Banana Cream #FFF4C4) -->
+<section class="bg-[#FFF4C4] text-[#3B1B0B] border-y border-[#E8D7B6]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="mb-7">
+            <h2 data-animate="words" class="ts-title text-[#3B1B0B]" style="font-size: clamp(1.6rem, 3.2vw, 2.25rem);">
+                Pilihan Olahan Pisang
+            </h2>
+            <p class="mt-1 text-sm sm:text-base text-[#6B3F1D]">Semua 30 varian rasa tersedia untuk Pisang Nugget maupun Pisang Lumpia.</p>
+        </div>
+
+        <?php if (empty($daftarProduk)): ?>
+            <p class="text-sm text-[#6B3F1D]">Produk sedang diperbarui oleh outlet.</p>
+        <?php else: ?>
+            <div class="grid gap-6 md:grid-cols-2">
+                <?php foreach ($daftarProduk as $produk): ?>
+                    <?php $slugProduk = strtolower(str_replace(' ', '-', $produk['nama'])); ?>
+                    <a href="<?= site_url('menu/' . $slugProduk) ?>"
+                       data-animate="card"
+                       class="group bg-white border border-[#E8D7B6] hover:border-[#881313] rounded-2xl overflow-hidden shadow-sm transition-colors flex flex-col focus-visible:outline-2 focus-visible:outline-[#881313]">
+                        <img src="<?= base_url($produk['foto_url']) ?>"
+                             alt="<?= esc($produk['nama']) ?>"
+                             width="600"
+                             height="450"
+                             loading="lazy"
+                             class="w-full aspect-[4/3] object-cover bg-[#FFF9EC]">
+                        <div class="p-5 sm:p-6 flex items-center justify-between gap-4">
+                            <div>
+                                <h3 class="ts-title text-xl text-[#3B1B0B]"><?= esc($produk['nama']) ?></h3>
+                                <p class="mt-1 text-sm text-[#6B3F1D]">30 varian rasa &middot; Box M &amp; L</p>
+                            </div>
+                            <span class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-[#FFC21A] group-hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm transition-colors shrink-0">
+                                Pilih
+                            </span>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
+
+<!-- Bagian 4: Cara Pesan - 3 Langkah Mudah (Warm Cream #FFF9EC) -->
+<section class="bg-[#FFF9EC] text-[#3B1B0B]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <h2 data-animate="words" class="ts-title text-[#3B1B0B] mb-6" style="font-size: clamp(1.6rem, 3.2vw, 2.25rem);">
+            Cara Pesan di Gedhang Metropolitan
+        </h2>
+        <div class="grid gap-5 md:grid-cols-3">
+            <div data-animate="card" class="bg-white border border-[#E8D7B6] rounded-2xl p-6 shadow-sm">
+                <p class="text-xl font-bold text-[#881313] tabular-nums">01</p>
+                <h3 class="mt-2 text-lg font-bold text-[#3B1B0B]">Pilih Varian Menu</h3>
+                <p class="mt-2 text-sm text-[#6B3F1D] leading-relaxed">
+                    Pilih Pisang Nugget atau Pisang Lumpia, ukuran Box M atau L, dan 1 rasa favoritmu.
+                </p>
+            </div>
+            <div data-animate="card" class="bg-white border border-[#E8D7B6] rounded-2xl p-6 shadow-sm">
+                <p class="text-xl font-bold text-[#881313] tabular-nums">02</p>
+                <h3 class="mt-2 text-lg font-bold text-[#3B1B0B]">Isi Data Pemesanan</h3>
+                <p class="mt-2 text-sm text-[#6B3F1D] leading-relaxed">
+                    Buka keranjang, isi nama pemesan, lalu pilih ambil di tempat atau diantar GoSend beserta alamat.
+                </p>
+            </div>
+            <div data-animate="card" class="bg-white border border-[#E8D7B6] rounded-2xl p-6 shadow-sm">
+                <p class="text-xl font-bold text-[#881313] tabular-nums">03</p>
+                <h3 class="mt-2 text-lg font-bold text-[#3B1B0B]">Bayar QRIS &amp; Konfirmasi WA</h3>
+                <p class="mt-2 text-sm text-[#6B3F1D] leading-relaxed">
+                    Selesaikan pembayaran QRIS sampai tampil struk LUNAS, lalu tekan Kirim ke WhatsApp outlet.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Bagian 5: Tentang Kami & CTA Penutup (Soft Banana Cream #FFF4C4) -->
+<section id="tentang-kami" class="bg-[#FFF4C4] text-[#3B1B0B] border-t border-[#E8D7B6]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div class="lg:col-span-6 space-y-4">
-            <h2 data-animate="words" class="font-bold text-[#3B1D0A]" style="font-size: clamp(1.5rem, 3vw, 2rem);">
+        <div class="lg:col-span-7 space-y-4">
+            <h2 data-animate="words" class="ts-title text-[#3B1B0B]" style="font-size: clamp(1.6rem, 3.2vw, 2.25rem);">
                 Tentang Gedhang Metropolitan
             </h2>
             <p class="text-sm sm:text-base text-[#6B3F1D] leading-relaxed">
-                Kami menyajikan olahan pisang krispi hangat dengan pilihan topping melimpah setiap sore hingga malam di Surabaya. Semua pesanan dibuat segar setelah pembayaran terkonfirmasi.
+                Setiap pesanan digoreng segar dan diberi topping glaze melimpah setelah pembayaran terkonfirmasi di outlet Surabaya.
             </p>
             <dl class="space-y-2 text-sm pt-2">
                 <div>
-                    <dt class="font-semibold text-[#3B1D0A] inline">Alamat Outlet:</dt>
+                    <dt class="font-bold text-[#3B1B0B] inline">Alamat Outlet: </dt>
                     <dd class="inline text-[#6B3F1D]"><?= esc($pengaturan['alamat']) ?></dd>
                 </div>
                 <div>
-                    <dt class="font-semibold text-[#3B1D0A] inline">Jam Operasional:</dt>
+                    <dt class="font-bold text-[#3B1B0B] inline">Jam Operasional: </dt>
                     <dd class="inline text-[#6B3F1D]"><?= esc($pengaturan['jam_buka']) ?></dd>
                 </div>
                 <div>
-                    <dt class="font-semibold text-[#3B1D0A] inline">Pesan Antar Lainnya:</dt>
+                    <dt class="font-bold text-[#3B1B0B] inline">Pesan Antar Lainnya: </dt>
                     <dd class="inline text-[#6B3F1D]"><?= esc($pengaturan['info_aplikasi']) ?></dd>
                 </div>
             </dl>
         </div>
 
-        <div class="lg:col-span-6 grid gap-4 sm:grid-cols-2">
-            <?php if (empty($daftarProduk)): ?>
-                <p class="text-sm text-[#6B3F1D]">Produk sedang diperbarui oleh outlet.</p>
-            <?php else: ?>
-                <?php foreach ($daftarProduk as $produk): ?>
-                    <a href="<?= site_url('menu/' . strtolower(str_replace(' ', '-', $produk['nama']))) ?>"
-                       data-animate="card"
-                       class="bg-white border border-[#E9D9B8] rounded-2xl overflow-hidden flex flex-col">
-                        <img src="<?= base_url($produk['foto_url']) ?>"
-                             alt="<?= esc($produk['nama']) ?>"
-                             width="400"
-                             height="300"
-                             loading="lazy"
-                             class="w-full aspect-[4/3] object-cover bg-[#FFF9EC]">
-                        <div class="p-4">
-                            <h3 class="font-semibold text-base text-[#3B1D0A]"><?= esc($produk['nama']) ?></h3>
-                            <p class="mt-1 text-xs text-[#6B3F1D]">Tersedia ukuran M dan L (30 varian rasa)</p>
-                        </div>
-                    </a>
-                <?php endforeach; ?>
-            <?php endif; ?>
+        <div class="lg:col-span-5 bg-white border border-[#E8D7B6] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+            <h3 class="ts-title text-xl text-[#3B1B0B]">Siap Pesan Camilan Hangat?</h3>
+            <p class="text-sm text-[#6B3F1D]">
+                Langsung pilih rasa favoritmu dari 30 varian yang tersedia di katalog.
+            </p>
+            <a href="<?= site_url('menu') ?>"
+               class="inline-flex items-center gap-2 justify-center w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm sm:text-base transition-colors">
+                <span>Jelajahi Menu</span>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
         </div>
     </div>
 </section>

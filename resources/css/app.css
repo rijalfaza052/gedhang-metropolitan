@@ -7,8 +7,9 @@
     }
 
     body {
+        font-family: "Public Sans", system-ui, -apple-system, sans-serif;
         background-color: #FFF9EC;
-        color: #3B1D0A;
+        color: #3B1B0B;
     }
 
     a[href],
@@ -23,5 +24,30 @@
 
     button:disabled {
         cursor: not-allowed;
+    }
+}
+
+@keyframes gm-marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.gm-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: gm-marquee 28s linear infinite;
+}
+
+.gm-marquee-wrap:hover .gm-marquee-track {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gm-marquee-track {
+        animation: none;
     }
 }

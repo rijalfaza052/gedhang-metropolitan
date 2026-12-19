@@ -1,0 +1,151 @@
+/* Lift the chosen work by its top edge. Keep every base aligned. */
+.ts-proofs {
+  box-sizing: border-box;
+  display: grid;
+  isolation: isolate;
+  --space: clamp(min(1.25rem, 6vw), 3.8vw, 6rem);
+  min-block-size: min(96svh, 78vw);
+  padding: var(--space);
+  gap: clamp(.85rem, 1.65vw, 2rem);
+  align-items: center;
+  grid-template-columns: 5fr 2fr 3fr;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "work work work"
+    "title context menu";
+  column-gap: var(--space);
+}
+.ts-proofs > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+:where(.ts-proofs :is(img, video, svg, canvas)) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+.ts-proofs > .title {
+  grid-area: title;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(1.9rem, 7.6vw, 10rem);
+  font-weight: 635;
+  letter-spacing: -0.024em;
+  line-height: 0.99;
+  align-self: end;
+  justify-self: end;
+  text-align: end;
+}
+.ts-proofs > .context {
+  grid-area: context;
+  font-size: clamp(1.125rem, 1.56vw, 2rem);
+  max-inline-size: 41ch;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  align-self: end;
+}
+.ts-proofs > .work {
+  grid-area: work;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 1vw;
+}
+.ts-proofs > .menu {
+  grid-area: menu;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1.35rem;
+  font-size: clamp(1rem, .8rem + .36vw, 1.325rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  align-self: end;
+  justify-content: end;
+}
+.ts-proofs > .work > * {
+  flex: 1;
+  min-inline-size: 0;
+}
+.ts-proofs > .work > [aria-current="true"] {
+  flex: 3;
+}
+.ts-proofs > .work img {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 56svh;
+  object-fit: contain;
+  object-position: center bottom;
+}
+@media not all and (max-width: 760px) {
+  .ts-proofs > :is(.menu,.context) { min-inline-size: auto; overflow-wrap: break-word; }
+  .ts-proofs > .title { min-inline-size: auto; max-inline-size: min(6em,68vw); overflow-wrap: break-word; }
+}
+@media (max-width: 760px) {
+  .ts-proofs {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "work"
+      "title"
+      "context"
+      "menu";
+    min-block-size: auto;
+  }
+  .ts-proofs > .title {
+    font-size: clamp(1.65rem, 10.4vw, 14rem);
+    justify-self: start;
+    text-align: start;
+  }
+  .ts-proofs > .work {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: .45rem .8rem;
+  }
+  .ts-proofs > .menu {
+    justify-content: space-between;
+  }
+  .ts-proofs > .work > * {
+    grid-column: 2;
+    display: grid;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+  .ts-proofs > .work > [aria-current="true"] {
+    grid-row: 1 / span 7;
+    grid-column: 1;
+  }
+  .ts-proofs > .work img {
+    max-block-size: 12svh;
+    object-position: center;
+  }
+  .ts-proofs > .work > [aria-current="true"] img {
+    max-block-size: 55svh;
+  }
+}
+.ts-proofs {
+  font-family: "Public Sans", system-ui, sans-serif;
+}
+.ts-proofs > .title {
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+.ts-proofs > .menu {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.ts-proofs > .menu > :is([rel~=home],[data-ts-home]) {
+  font-size: clamp(1.375rem, 1rem + 1vw, 2.5rem);
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+.ts-proofs :where(button, input, select, textarea) {
+  font: inherit;
+}
+.ts-proofs [hidden]:not([hidden="until-found"]) {
+  display: none;
+}

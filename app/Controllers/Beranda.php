@@ -37,6 +37,7 @@ class Beranda extends BaseController
         unset($item);
 
         $data = $this->dataLayoutDasar('Gedhang Metropolitan - Pisang Nugget & Pisang Lumpia');
+        $data['headerDark']   = true;
         $data['daftarProduk'] = $daftarProduk;
         $data['menuFavorit']  = $menuFavorit;
 
