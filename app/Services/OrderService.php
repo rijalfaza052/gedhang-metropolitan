@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\DetailPesananModel;
 use App\Models\PesananModel;
 use Config\Database;
+use Throwable;
 
 class OrderService
 {
@@ -25,6 +26,16 @@ class OrderService
 
     public function buatPesanan(array $input): array
     {
+        $idempotencyKey = trim((string) ($input['idempotency_key'] ?? ''));
+        $lastIdemp      = session()->get('last_order_idempotency');
+        if ($idempotencyKey !== '' && is_array($lastIdemp) && ($lastIdemp['key'] ?? '') === $idempotencyKey) {
+            return [
+                'ok'    => true,
+                'kode'  => (string) $lastIdemp['kode'],
+                'token' => (string) $lastIdemp['token'],
+            ];
+        }
+
         $statusToko = $this->jamBukaService->cekStatus();
         if (! $statusToko['buka']) {
             return [
@@ -58,7 +69,6 @@ class OrderService
             return ['ok' => false, 'pesan' => 'Alamat lengkap wajib diisi jika memilih Diantar GoSend.'];
         }
 
-        // Gabungkan info kontak & catatan dengan rapi ke kolom alamat_kirim
         $barisInfo = ['WA: ' . $noHp];
         if ($caraAmbil === 'gosend') {
             $barisInfo[] = 'Alamat: ' . $alamat;
@@ -74,35 +84,91 @@ class OrderService
         $tokenStruk = bin2hex(random_bytes(24));
 
         $db = Database::connect();
-        $db->transStart();
 
-        $pesananId = $this->pesananModel->insert([
-            'kode'         => $kode,
-            'token_struk'  => $tokenStruk,
-            'nama_pemesan' => $namaPemesan,
-            'cara_ambil'   => $caraAmbil,
-            'alamat_kirim' => implode(' | ', $barisInfo),
-            'total'        => (int) $ringkasan['total_harga'],
-            'ongkir'       => null,
-            'status'       => PesananModel::STATUS_MENUNGGU,
-        ], true);
+        try {
+            $db->transStart();
 
-        foreach ($items as $item) {
-            $this->detailModel->insert([
-                'pesanan_id'   => (int) $pesananId,
-                'produk_id'    => (int) $item['produk_id'],
-                'menu_id'      => (int) $item['menu_id'],
-                'ukuran'       => (string) $item['ukuran'],
-                'jumlah'       => (int) $item['jumlah'],
-                'harga_satuan' => (int) $item['harga'],
-                'subtotal'     => (int) $item['subtotal'],
-            ]);
+            $totalTerverifikasi = 0;
+            $detailSiapSimpan   = [];
+
+            // Row-level locking (FOR UPDATE) & hitung ulang harga di dalam transaksi ACID
+            foreach ($items as $item) {
+                $produkRow = $db->query(
+                    'SELECT id, nama, aktif FROM produk WHERE id = ? FOR UPDATE',
+                    [(int) $item['produk_id']]
+                )->getRowArray();
+
+                $produkAktif = $produkRow && ($produkRow['aktif'] === 't' || $produkRow['aktif'] === true || $produkRow['aktif'] === 'true');
+                if (! $produkAktif) {
+                    $db->transRollback();
+
+                    return ['ok' => false, 'pesan' => 'Jenis olahan yang dipilih baru saja habis atau dinonaktifkan.'];
+                }
+
+                $menuRow = $db->query(
+                    'SELECT id, nama, harga_m, harga_l, tersedia FROM menu WHERE id = ? FOR UPDATE',
+                    [(int) $item['menu_id']]
+                )->getRowArray();
+
+                $menuTersedia = $menuRow && ($menuRow['tersedia'] === 't' || $menuRow['tersedia'] === true || $menuRow['tersedia'] === 'true');
+                if (! $menuTersedia) {
+                    $db->transRollback();
+
+                    return ['ok' => false, 'pesan' => 'Varian ' . ($item['menu'] ?? 'menu') . ' baru saja habis. Silakan sesuaikan keranjang.'];
+                }
+
+                $ukuran      = (string) $item['ukuran'];
+                $jumlah      = (int) $item['jumlah'];
+                $hargaSatuan = $ukuran === 'L' ? (int) $menuRow['harga_l'] : (int) $menuRow['harga_m'];
+                $subtotal    = $hargaSatuan * $jumlah;
+
+                $totalTerverifikasi += $subtotal;
+                $detailSiapSimpan[]  = [
+                    'produk_id'    => (int) $produkRow['id'],
+                    'menu_id'      => (int) $menuRow['id'],
+                    'ukuran'       => $ukuran,
+                    'jumlah'       => $jumlah,
+                    'harga_satuan' => $hargaSatuan,
+                    'subtotal'     => $subtotal,
+                    'catatan'      => ($item['catatan'] ?? '') !== '' ? (string) $item['catatan'] : null,
+                ];
+            }
+
+            $pesananId = $this->pesananModel->insert([
+                'kode'         => $kode,
+                'token_struk'  => $tokenStruk,
+                'nama_pemesan' => $namaPemesan,
+                'cara_ambil'   => $caraAmbil,
+                'alamat_kirim' => implode(' | ', $barisInfo),
+                'total'        => $totalTerverifikasi,
+                'ongkir'       => null,
+                'status'       => PesananModel::STATUS_MENUNGGU,
+            ], true);
+
+            foreach ($detailSiapSimpan as $baris) {
+                $baris['pesanan_id'] = (int) $pesananId;
+                $this->detailModel->insert($baris);
+            }
+
+            $db->transComplete();
+
+            if (! $db->transStatus()) {
+                log_message('error', 'Transaksi DB buatPesanan gagal untuk kode {kode}', ['kode' => $kode]);
+
+                return ['ok' => false, 'pesan' => 'Sedang terjadi antrian sistem. Pesanan belum dibuat, silakan coba beberapa saat lagi.'];
+            }
+        } catch (Throwable $e) {
+            log_message('error', 'Exception buatPesanan: {err}', ['err' => $e->getMessage()]);
+
+            return ['ok' => false, 'pesan' => 'Terjadi kendala saat memproses pesanan. Mohon coba kembali sebentar lagi.'];
         }
 
-        $db->transComplete();
-
-        if (! $db->transStatus()) {
-            return ['ok' => false, 'pesan' => 'Gagal menyimpan pesanan. Silakan coba lagi.'];
+        if ($idempotencyKey !== '') {
+            session()->set('last_order_idempotency', [
+                'key'   => $idempotencyKey,
+                'kode'  => $kode,
+                'token' => $tokenStruk,
+            ]);
         }
 
         $this->cartService->kosongkan();

@@ -34,6 +34,8 @@ class MenuAdmin extends BaseController
 
         $aktif = $this->request->getPost('aktif') === '1' ? 'true' : 'false';
         $produkModel->update($id, ['aktif' => $aktif]);
+        cache()->delete('gm_beranda_data');
+        cache()->delete('gm_katalog_data');
 
         return redirect()->to(site_url('admin/menu'))->with('sukses', 'Status olahan ' . $produk['nama'] . ' diperbarui.');
     }
@@ -56,6 +58,8 @@ class MenuAdmin extends BaseController
             'harga_l'  => $hargaL,
             'tersedia' => $tersedia,
         ]);
+        cache()->delete('gm_beranda_data');
+        cache()->delete('gm_katalog_data');
 
         return redirect()->to(site_url('admin/menu'))->with('sukses', 'Menu ' . $menu['nama'] . ' diperbarui.');
     }

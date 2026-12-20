@@ -51,6 +51,9 @@
                                 <p class="text-xs text-[#6B3F1D] tabular-nums">
                                     <?= (int) $row['jumlah'] ?> x Rp<?= number_format((int) $row['harga_satuan'], 0, ',', '.') ?>
                                 </p>
+                                <?php if (! empty($row['catatan'])): ?>
+                                    <p class="text-xs text-[#881313] font-medium mt-0.5">Catatan: <?= esc($row['catatan']) ?></p>
+                                <?php endif; ?>
                             </div>
                             <p class="font-bold text-[#3B1B0B] tabular-nums">
                                 Rp<?= number_format((int) $row['subtotal'], 0, ',', '.') ?>
@@ -70,9 +73,23 @@
                 </p>
             <?php endif; ?>
 
+            <?php if (! $sudahLunas && $pesanan['status'] === 'Menunggu Pembayaran'): ?>
+                <div class="rounded-xl border border-[#EAB308] bg-[#FFF9EC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+                    <p class="text-xs sm:text-sm text-[#3B1B0B]">
+                        Sudah menyelesaikan pembayaran QRIS tapi status belum berubah?
+                    </p>
+                    <button type="button"
+                            onclick="window.location.reload()"
+                            class="shrink-0 min-h-[40px] px-4 py-2 rounded-full bg-[#3B1B0B] text-[#FFF1D6] text-xs font-bold">
+                        Cek Ulang Status
+                    </button>
+                </div>
+            <?php endif; ?>
+
             <!-- Tombol Aksi (Tersembunyi saat Print/PDF) -->
             <div class="flex flex-col sm:flex-row gap-3 pt-2 print:hidden">
                 <a href="<?= esc($urlWa) ?>"
+                   id="btn-wa-admin"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="flex-1 inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm sm:text-base transition-colors">
@@ -84,6 +101,26 @@
                     Unduh / Cetak Struk
                 </button>
             </div>
+
+            <?php if ($sudahLunas): ?>
+                <p id="info-auto-wa" class="text-xs text-center text-[#6B3F1D] print:hidden">
+                    Pembayaran LUNAS. Mengarahkan ke WhatsApp admin dalam 2 detik...
+                </p>
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const key = 'gm_auto_wa_' + <?= json_encode($pesanan['kode']) ?>;
+                        const btnWa = document.getElementById('btn-wa-admin');
+                        try {
+                            if (sessionStorage.getItem(key)) return;
+                            sessionStorage.setItem(key, '1');
+                        } catch (e) {}
+
+                        setTimeout(() => {
+                            if (btnWa) window.open(btnWa.href, '_blank', 'noopener,noreferrer');
+                        }, 2000);
+                    });
+                </script>
+            <?php endif; ?>
         </div>
     </div>
 </section>

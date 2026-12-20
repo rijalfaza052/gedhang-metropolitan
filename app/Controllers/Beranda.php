@@ -11,35 +11,42 @@ class Beranda extends BaseController
 {
     public function index(): string
     {
-        $produkModel = new ProdukModel();
-        $menuModel   = new MenuModel();
+        $cached = cache()->remember('gm_beranda_data', 300, static function (): array {
+            $produkModel = new ProdukModel();
+            $menuModel   = new MenuModel();
 
-        $daftarProduk = $produkModel->ambilProdukAktif();
-        foreach ($daftarProduk as &$produk) {
-            if (empty($produk['foto_url'])) {
-                $slug = strtolower((string) preg_replace('/\s+/', '-', trim($produk['nama'])));
-                $produk['foto_url'] = "assets/images/produk/{$slug}.jpeg";
+            $daftarProduk = $produkModel->ambilProdukAktif();
+            foreach ($daftarProduk as &$produk) {
+                if (empty($produk['foto_url'])) {
+                    $slug = strtolower((string) preg_replace('/\s+/', '-', trim($produk['nama'])));
+                    $produk['foto_url'] = "assets/images/produk/{$slug}.jpeg";
+                }
             }
-        }
-        unset($produk);
+            unset($produk);
 
-        $namaFavorit = ['Choco Cheese', 'Tiramisu Oreo', 'Matcha Milo', 'Cheese Oreo'];
-        $menuFavorit = $menuModel->whereIn('nama', $namaFavorit)
-            ->where('tersedia', 'true')
-            ->orderBy('id', 'ASC')
-            ->findAll();
+            $namaFavorit = ['Choco Cheese', 'Tiramisu Oreo', 'Matcha Milo', 'Cheese Oreo'];
+            $menuFavorit = $menuModel->whereIn('nama', $namaFavorit)
+                ->where('tersedia', 'true')
+                ->orderBy('id', 'ASC')
+                ->findAll();
 
-        foreach ($menuFavorit as &$item) {
-            $foto = $menuModel->resolusiFoto($item);
-            $item['foto_path']     = $foto['path'];
-            $item['foto_fallback'] = $foto['fallback'];
-        }
-        unset($item);
+            foreach ($menuFavorit as &$item) {
+                $foto = $menuModel->resolusiFoto($item);
+                $item['foto_path']     = $foto['path'];
+                $item['foto_fallback'] = $foto['fallback'];
+            }
+            unset($item);
+
+            return [
+                'daftarProduk' => $daftarProduk,
+                'menuFavorit'  => $menuFavorit,
+            ];
+        });
 
         $data = $this->dataLayoutDasar('Gedhang Metropolitan - Pisang Nugget & Pisang Lumpia');
         $data['headerDark']   = true;
-        $data['daftarProduk'] = $daftarProduk;
-        $data['menuFavorit']  = $menuFavorit;
+        $data['daftarProduk'] = $cached['daftarProduk'];
+        $data['menuFavorit']  = $cached['menuFavorit'];
 
         return view('beranda', $data);
     }

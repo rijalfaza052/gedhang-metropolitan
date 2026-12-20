@@ -266,7 +266,7 @@
             </dl>
         </div>
 
-        <div class="lg:col-span-5 bg-white border-2 border-[#3B1B0B]/10 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+        <div data-animate="card" class="lg:col-span-5 bg-white border-2 border-[#3B1B0B]/10 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
             <h3 class="ts-title text-xl text-[#3B1B0B]">Siap Pesan Camilan Hangat?</h3>
             <p class="text-sm text-[#3B1B0B]/70">
                 Langsung pilih rasa favoritmu dari 30 varian yang tersedia di katalog.

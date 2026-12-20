@@ -42,8 +42,9 @@ class Keranjang extends BaseController
         $menuId   = (int) $this->request->getPost('menu_id');
         $ukuran   = (string) $this->request->getPost('ukuran');
         $jumlah   = (int) $this->request->getPost('jumlah');
+        $catatan  = (string) $this->request->getPost('catatan');
 
-        $hasil = $this->cartService->tambah($produkId, $menuId, $ukuran, $jumlah);
+        $hasil = $this->cartService->tambah($produkId, $menuId, $ukuran, $jumlah, $catatan);
 
         if (! $hasil['ok']) {
             return redirect()->back()->with('error', $hasil['pesan']);

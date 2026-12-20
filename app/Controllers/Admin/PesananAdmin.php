@@ -48,14 +48,28 @@ class PesananAdmin extends BaseController
             throw PageNotFoundException::forPageNotFound('Pesanan tidak ditemukan.');
         }
 
-        $detail        = $detailModel->ambilBerdasarkanPesanan($id);
-        $statusTujuan  = self::TRANSISI_SAH[$pesanan['status']] ?? [];
+        $detail       = $detailModel->ambilBerdasarkanPesanan($id);
+        $statusTujuan = self::TRANSISI_SAH[$pesanan['status']] ?? [];
+
+        // Ekstrak nomor WA pembeli dari kolom alamat_kirim ("WA: 08xxx | ...")
+        $urlWaPembeli = null;
+        if (preg_match('/WA:\s*([0-9+\-\s]+)/i', (string) ($pesanan['alamat_kirim'] ?? ''), $m)) {
+            $hp = preg_replace('/[^0-9]/', '', $m[1]);
+            if (str_starts_with($hp, '0')) {
+                $hp = '62' . substr($hp, 1);
+            }
+            if (strlen($hp) >= 9) {
+                $pesanPembeli = "Halo Kak {$pesanan['nama_pemesan']}, pesanan Gedhang Metropolitan ({$pesanan['kode']}) sudah *SELESAI / SIAP*! Terima kasih sudah memesan.";
+                $urlWaPembeli = 'https://wa.me/' . $hp . '?text=' . rawurlencode($pesanPembeli);
+            }
+        }
 
         return view('admin/pesanan_detail', [
             'title'        => 'Detail ' . $pesanan['kode'] . ' - Admin',
             'pesanan'      => $pesanan,
             'detail'       => $detail,
             'statusTujuan' => $statusTujuan,
+            'urlWaPembeli' => $urlWaPembeli,
         ]);
     }
 
@@ -77,7 +91,14 @@ class PesananAdmin extends BaseController
 
         $pesananModel->update($id, ['status' => $statusBaru]);
 
-        return redirect()->to(site_url('admin/pesanan/' . $id))->with('sukses', 'Status pesanan diubah ke ' . $statusBaru . '.');
+        $redirect = redirect()->to(site_url('admin/pesanan/' . $id))
+            ->with('sukses', 'Status pesanan diubah ke ' . $statusBaru . '.');
+
+        if ($statusBaru === PesananModel::STATUS_SELESAI) {
+            $redirect->with('siap_kirim_wa_pembeli', true);
+        }
+
+        return $redirect;
     }
 
     public function simpanOngkir(int $id): RedirectResponse

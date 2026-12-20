@@ -61,7 +61,7 @@
             <?= csrf_field() ?>
             <input type="hidden" name="bagian" value="hero">
 
-            <h2 class="text-base font-bold text-[#881313] border-b border-[#E8D7B6] pb-3">Teks Hero Halaman Beranda</h2>
+            <h2 class="text-base font-bold text-[#3B1B0B] border-b border-[#E8D7B6] pb-3">Teks Hero Halaman Beranda</h2>
 
             <div>
                 <label for="hero_judul" class="block text-sm font-semibold text-[#3B1B0B] mb-1">Judul Utama Beranda</label>

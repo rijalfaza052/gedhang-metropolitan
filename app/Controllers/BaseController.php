@@ -29,12 +29,21 @@ abstract class BaseController extends Controller
             $jumlahKeranjang += (int) ($item['jumlah'] ?? 0);
         }
 
+        $uji = ENVIRONMENT === 'development' ? (string) $this->request->getGet('uji_popup') : '';
+
+        $popup = match ($uji) {
+            'tutup' => $jamBukaService->popupContoh('akan_tutup'),
+            'buka'  => $jamBukaService->popupContoh('akan_buka'),
+            default => $jamBukaService->cekPopupOperasional(),
+        };
+
         return [
-            'title'             => $title,
-            'pengaturan'        => $pengaturanModel->ambilPengaturan(),
-            'statusToko'        => $jamBukaService->cekStatus(),
-            'jumlahKeranjang'   => $jumlahKeranjang,
-            'popupOperasional'  => $jamBukaService->cekPopupOperasional(),
+            'title'            => $title,
+            'pengaturan'       => $pengaturanModel->ambilPengaturan(),
+            'statusToko'       => $jamBukaService->cekStatus(),
+            'jumlahKeranjang'  => $jumlahKeranjang,
+            'popupOperasional' => $popup,
+            'popupPreview'     => $uji !== '',
         ];
     }
 }

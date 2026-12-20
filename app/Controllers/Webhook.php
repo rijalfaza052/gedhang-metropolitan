@@ -37,6 +37,11 @@ class Webhook extends BaseController
             return $this->response->setStatusCode(404)->setJSON(['ok' => false, 'pesan' => 'Pesanan tidak ditemukan']);
         }
 
+        // Idempotent: abaikan webhook duplikat jika pesanan sudah dibayar/selesai
+        if (in_array($pesanan['status'], [PesananModel::STATUS_DIBAYAR, PesananModel::STATUS_SELESAI], true)) {
+            return $this->response->setStatusCode(200)->setJSON(['ok' => true, 'pesan' => 'Sudah terproses']);
+        }
+
         $pembayaranModel = new PembayaranModel();
         $sudahAda        = $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id']);
 

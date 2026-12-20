@@ -18,7 +18,7 @@ function initProdukSelector() {
             if (!label) return;
             const terpilih = radio.checked;
             label.classList.toggle('border-[#881313]', terpilih);
-            label.classList.toggle('bg-[#FFC21A]/25', terpilih);
+            label.classList.toggle('bg-[#FFC21A]', terpilih);
             label.classList.toggle('border-[#E8D7B6]', !terpilih);
             label.classList.toggle('bg-white', !terpilih);
         });

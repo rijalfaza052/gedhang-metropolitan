@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\PembayaranModel;
+use App\Models\PesananModel;
 use Config\Services;
 use Throwable;
 
@@ -67,38 +69,61 @@ class MidtransService
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
-        try {
-            $client   = Services::curlrequest();
-            $response = $client->post($endpoint, [
-                'headers' => [
-                    'Accept'        => 'application/json',
-                    'Content-Type'  => 'application/json',
-                    'Authorization' => 'Basic ' . base64_encode($this->serverKey . ':'),
-                ],
-                'json'        => $payload,
-                'http_errors' => false,
-                'verify'      => $this->isProduction,
-                'timeout'     => 15,
-            ]);
+        $client    = Services::curlrequest();
+        $jedaMicro = [300000, 700000];
+        $lastError = 'Layanan pembayaran sedang sibuk. Silakan coba beberapa saat lagi.';
 
-            $body = json_decode((string) $response->getBody(), true);
-            if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300 && ! empty($body['token'])) {
-                return [
-                    'ok'         => true,
-                    'snap_token' => (string) $body['token'],
-                ];
+        for ($percobaan = 0; $percobaan < 3; $percobaan++) {
+            try {
+                $response = $client->post($endpoint, [
+                    'headers' => [
+                        'Accept'        => 'application/json',
+                        'Content-Type'  => 'application/json',
+                        'Authorization' => 'Basic ' . base64_encode($this->serverKey . ':'),
+                    ],
+                    'json'        => $payload,
+                    'http_errors' => false,
+                    'verify'      => $this->isProduction,
+                    'timeout'     => 8,
+                ]);
+
+                $status = $response->getStatusCode();
+                $body   = json_decode((string) $response->getBody(), true);
+
+                if ($status >= 200 && $status < 300 && ! empty($body['token'])) {
+                    return [
+                        'ok'         => true,
+                        'snap_token' => (string) $body['token'],
+                    ];
+                }
+
+                // Error 4xx (input/kunci salah) tidak perlu di-retry
+                if ($status >= 400 && $status < 500) {
+                    log_message('error', 'Midtrans Snap 4xx ({status}): {msg}', [
+                        'status' => $status,
+                        'msg'    => $body['error_messages'][0] ?? 'unknown',
+                    ]);
+
+                    return [
+                        'ok'    => false,
+                        'pesan' => 'Pembayaran QRIS sedang tidak dapat diproses. Silakan hubungi admin outlet.',
+                    ];
+                }
+
+                $lastError = $body['error_messages'][0] ?? $lastError;
+            } catch (Throwable $e) {
+                log_message('error', 'Midtrans Snap retry #{n}: {err}', ['n' => $percobaan + 1, 'err' => $e->getMessage()]);
             }
 
-            return [
-                'ok'    => false,
-                'pesan' => $body['error_messages'][0] ?? 'Gagal membuat transaksi Midtrans Snap.',
-            ];
-        } catch (Throwable $e) {
-            return [
-                'ok'    => false,
-                'pesan' => 'Koneksi ke Midtrans gagal: ' . $e->getMessage(),
-            ];
+            if ($percobaan < 2) {
+                usleep($jedaMicro[$percobaan]);
+            }
         }
+
+        return [
+            'ok'    => false,
+            'pesan' => 'Koneksi ke layanan QRIS sedang lambat. Pesananmu tetap tersimpan, silakan klik Bayar Lagi sebentar lagi.',
+        ];
     }
 
     public function verifikasiSignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool
@@ -144,5 +169,39 @@ class MidtransService
         } catch (Throwable $e) {
             return ['ok' => false, 'lunas' => false];
         }
+    }
+
+    /**
+     * Sinkronkan status pesanan langsung dengan API Midtrans jika masih Menunggu Pembayaran.
+     */
+    public function sinkronkanPesanan(array $pesanan): array
+    {
+        if (($pesanan['status'] ?? '') !== PesananModel::STATUS_MENUNGGU) {
+            return $pesanan;
+        }
+
+        $cek = $this->cekStatusTransaksi((string) $pesanan['kode']);
+        if (empty($cek['lunas'])) {
+            return $pesanan;
+        }
+
+        $pesananModel    = new PesananModel();
+        $pembayaranModel = new PembayaranModel();
+
+        $pesananModel->update($pesanan['id'], ['status' => PesananModel::STATUS_DIBAYAR]);
+        $pesanan['status'] = PesananModel::STATUS_DIBAYAR;
+
+        if (! $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id'])) {
+            $pembayaranModel->insert([
+                'pesanan_id'           => (int) $pesanan['id'],
+                'id_transaksi_gateway' => ($cek['transaction_id'] ?? '') !== '' ? $cek['transaction_id'] : null,
+                'metode'               => $cek['payment_type'] ?? 'qris',
+                'jumlah'               => (int) $pesanan['total'],
+                'status'               => 'Lunas',
+                'dibayar_pada'         => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        return $pesanan;
     }
 }

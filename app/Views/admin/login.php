@@ -14,7 +14,7 @@
                  alt="Logo Gedhang Metropolitan"
                  width="48"
                  height="48"
-                 class="w-12 h-12 rounded-full object-cover ring-2 ring-[#881313] shrink-0">
+                 class="w-12 h-12 rounded-full object-cover ring-2 ring-[#FFC21A] shrink-0">
             <div>
                 <h1 class="ts-title text-lg text-[#3B1B0B]">Panel Admin</h1>
                 <p class="text-xs text-[#6B3F1D]">Gedhang Metropolitan</p>
@@ -23,7 +23,7 @@
 
         <div class="p-6 space-y-4">
             <?php if (session()->getFlashdata('error')): ?>
-                <div role="alert" class="rounded-xl bg-[#881313] text-white px-4 py-3 text-sm font-semibold">
+                <div role="alert" class="rounded-xl bg-[#3B1B0B] text-[#FFF9EC] px-4 py-3 text-sm font-semibold">
                     <?= esc((string) session()->getFlashdata('error')) ?>
                 </div>
             <?php endif; ?>
@@ -45,7 +45,7 @@
                            required
                            autofocus
                            value="<?= esc(old('username', '')) ?>"
-                           class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm text-[#3B1B0B] focus:outline-2 focus:outline-[#881313]">
+                           class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm text-[#3B1B0B] focus:outline-2 focus:outline-[#3B1B0B]">
                 </div>
 
                 <div>
@@ -54,7 +54,7 @@
                            id="password"
                            name="password"
                            required
-                           class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm text-[#3B1B0B] focus:outline-2 focus:outline-[#881313]">
+                           class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm text-[#3B1B0B] focus:outline-2 focus:outline-[#3B1B0B]">
                 </div>
 
                 <button type="submit"

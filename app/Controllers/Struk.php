@@ -23,25 +23,10 @@ class Struk extends BaseController
             throw PageNotFoundException::forPageNotFound('Struk pesanan tidak ditemukan.');
         }
 
-        // Sinkronkan status langsung ke API Midtrans bila masih Menunggu Pembayaran (berguna di localhost)
+        // Sinkronkan status langsung ke API Midtrans bila masih Menunggu Pembayaran
         if ($pesanan['status'] === PesananModel::STATUS_MENUNGGU) {
             $midtrans = new MidtransService();
-            $cek      = $midtrans->cekStatusTransaksi((string) $pesanan['kode']);
-            if (! empty($cek['lunas'])) {
-                $pesananModel->update($pesanan['id'], ['status' => PesananModel::STATUS_DIBAYAR]);
-                $pesanan['status'] = PesananModel::STATUS_DIBAYAR;
-
-                if (! $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id'])) {
-                    $pembayaranModel->insert([
-                        'pesanan_id'           => (int) $pesanan['id'],
-                        'id_transaksi_gateway' => $cek['transaction_id'] !== '' ? $cek['transaction_id'] : null,
-                        'metode'               => $cek['payment_type'] ?? 'qris',
-                        'jumlah'               => (int) $pesanan['total'],
-                        'status'               => 'Lunas',
-                        'dibayar_pada'         => date('Y-m-d H:i:s'),
-                    ]);
-                }
-            }
+            $pesanan  = $midtrans->sinkronkanPesanan($pesanan);
         }
 
         $detail     = $detailModel->ambilBerdasarkanPesanan((int) $pesanan['id']);
@@ -57,13 +42,15 @@ class Struk extends BaseController
 
         $barisItem = [];
         foreach ($detail as $row) {
+            $teksCatatan = ! empty($row['catatan']) ? " [Catatan: {$row['catatan']}]" : '';
             $barisItem[] = sprintf(
-                '- %dx %s (%s) Box %s = Rp%s',
+                '- %dx %s (%s) Box %s = Rp%s%s',
                 (int) $row['jumlah'],
                 $row['nama_produk'],
                 $row['nama_menu'],
                 $row['ukuran'],
-                number_format((int) $row['subtotal'], 0, ',', '.')
+                number_format((int) $row['subtotal'], 0, ',', '.'),
+                $teksCatatan
             );
         }
 

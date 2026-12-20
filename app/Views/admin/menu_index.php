@@ -43,7 +43,7 @@
             <input type="search"
                    id="cari-menu-admin"
                    placeholder="Cari menu (contoh: C, Choco, Matcha...)"
-                   class="w-full min-h-[44px] px-4 py-2 rounded-full border border-[#E8D7B6] bg-white text-sm text-[#3B1B0B] placeholder:text-[#6B3F1D]/70 focus:outline-2 focus:outline-[#881313]">
+                   class="w-full min-h-[44px] px-4 py-2 rounded-full border border-[#E8D7B6] bg-white text-sm text-[#3B1B0B] placeholder:text-[#6B3F1D]/70 focus:outline-2 focus:outline-[#3B1B0B]">
         </div>
         <p id="info-jumlah-menu" class="text-xs font-semibold text-[#6B3F1D] tabular-nums">
             Menampilkan <?= count($semuaMenu) ?> dari <?= count($semuaMenu) ?> menu
@@ -69,7 +69,7 @@
                         <tr data-menu-row data-cari="<?= esc(strtolower($m['kelompok'] . ' ' . $m['nama'])) ?>">
                             <form action="<?= site_url('admin/menu/' . $m['id']) ?>" method="post">
                                 <?= csrf_field() ?>
-                                <td class="px-4 py-3.5 font-semibold text-[#881313]"><?= esc($m['kelompok']) ?></td>
+                                <td class="px-4 py-3.5 font-semibold text-[#3B1B0B]"><?= esc($m['kelompok']) ?></td>
                                 <td class="px-4 py-3.5 font-bold"><?= esc($m['nama']) ?></td>
                                 <td class="px-4 py-3.5">
                                     <input type="number" name="harga_m" min="1000" step="500"

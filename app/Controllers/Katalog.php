@@ -21,41 +21,53 @@ class Katalog extends BaseController
 
     private function tampilkanKatalog(?string $slugProduk): string
     {
-        $produkModel = new ProdukModel();
-        $menuModel   = new MenuModel();
+        $cached = cache()->remember('gm_katalog_data', 300, static function (): array {
+            $produkModel = new ProdukModel();
+            $menuModel   = new MenuModel();
 
-        $daftarProduk   = $produkModel->ambilProdukAktif();
-        $produkTerpilih = null;
+            $daftarProduk = $produkModel->ambilProdukAktif();
+            foreach ($daftarProduk as &$produk) {
+                $slug           = strtolower((string) preg_replace('/\s+/', '-', trim($produk['nama'])));
+                $produk['slug'] = $slug;
 
-        foreach ($daftarProduk as &$produk) {
-            $slug = strtolower((string) preg_replace('/\s+/', '-', trim($produk['nama'])));
-            $produk['slug'] = $slug;
-
-            if (empty($produk['foto_url'])) {
-                $produk['foto_url'] = "assets/images/produk/{$slug}.jpeg";
+                if (empty($produk['foto_url'])) {
+                    $produk['foto_url'] = "assets/images/produk/{$slug}.jpeg";
+                }
             }
+            unset($produk);
 
-            if ($slugProduk !== null && $slugProduk === $slug) {
+            $menuPerKelompok = $menuModel->ambilDikelompokkan();
+            foreach ($menuPerKelompok as $kelompok => &$items) {
+                foreach ($items as &$item) {
+                    $foto = $menuModel->resolusiFoto($item);
+                    $item['foto_path']     = $foto['path'];
+                    $item['foto_fallback'] = $foto['fallback'];
+                }
+                unset($item);
+            }
+            unset($items);
+
+            return [
+                'daftarProduk'    => $daftarProduk,
+                'menuPerKelompok' => $menuPerKelompok,
+            ];
+        });
+
+        $daftarProduk    = $cached['daftarProduk'];
+        $menuPerKelompok = $cached['menuPerKelompok'];
+        $produkTerpilih  = null;
+
+        foreach ($daftarProduk as $produk) {
+            if ($slugProduk !== null && $slugProduk === $produk['slug']) {
                 $produkTerpilih = $produk['id'];
+                break;
             }
         }
-        unset($produk);
 
         // Jika buka /menu biasa dan hanya ada produk aktif, biarkan pelanggan memilih (atau default jika URL /menu/slug)
         if ($produkTerpilih === null && count($daftarProduk) === 1) {
             $produkTerpilih = $daftarProduk[0]['id'];
         }
-
-        $menuPerKelompok = $menuModel->ambilDikelompokkan();
-        foreach ($menuPerKelompok as $kelompok => &$items) {
-            foreach ($items as &$item) {
-                $foto = $menuModel->resolusiFoto($item);
-                $item['foto_path']     = $foto['path'];
-                $item['foto_fallback'] = $foto['fallback'];
-            }
-            unset($item);
-        }
-        unset($items);
 
         $data = $this->dataLayoutDasar('Katalog Menu - Gedhang Metropolitan');
         $data['daftarProduk']    = $daftarProduk;

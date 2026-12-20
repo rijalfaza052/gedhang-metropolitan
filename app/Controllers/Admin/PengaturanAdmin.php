@@ -50,6 +50,8 @@ class PengaturanAdmin extends BaseController
         } else {
             $model->insert($data);
         }
+        cache()->delete('gm_beranda_data');
+        cache()->delete('gm_katalog_data');
 
         return redirect()->to(site_url('admin/pengaturan'))->with('sukses', $pesan);
     }

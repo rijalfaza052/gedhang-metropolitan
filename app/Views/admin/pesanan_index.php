@@ -52,7 +52,7 @@
                                     </span>
                                 </td>
                                 <td class="px-4 py-3">
-                                    <a href="<?= site_url('admin/pesanan/' . $p['id']) ?>" class="font-bold text-[#881313] underline">Kelola</a>
+                                    <a href="<?= site_url('admin/pesanan/' . $p['id']) ?>" class="font-bold text-[#3B1B0B] underline">Kelola</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

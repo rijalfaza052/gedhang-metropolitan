@@ -40,17 +40,24 @@ class Pesanan extends BaseController
         return redirect()->to(site_url('pesanan/' . $hasil['kode'] . '/bayar'));
     }
 
-    public function bayar(string $kode): string
+    public function bayar(string $kode): string|RedirectResponse
     {
         $pesanan = $this->pesananModel->cariDenganKode($kode);
         if (! $pesanan) {
             throw PageNotFoundException::forPageNotFound('Pesanan tidak ditemukan.');
         }
 
-        $detail          = $this->detailModel->ambilBerdasarkanPesanan((int) $pesanan['id']);
         $midtransService = new MidtransService();
-        $snapToken       = null;
-        $midtransError   = null;
+        $pesanan         = $midtransService->sinkronkanPesanan($pesanan);
+
+        // Jika sudah dibayar/selesai, langsung arahkan ke Struk agar tidak tampil halaman bayar kosong
+        if (! in_array($pesanan['status'], [PesananModel::STATUS_MENUNGGU, PesananModel::STATUS_BATAL], true)) {
+            return redirect()->to(site_url('struk/' . $pesanan['token_struk']));
+        }
+
+        $detail        = $this->detailModel->ambilBerdasarkanPesanan((int) $pesanan['id']);
+        $snapToken     = null;
+        $midtransError = null;
 
         if ($pesanan['status'] === PesananModel::STATUS_MENUNGGU) {
             $hasilSnap = $midtransService->buatSnapToken($pesanan, $detail);
@@ -75,12 +82,16 @@ class Pesanan extends BaseController
 
         return view('pesanan/bayar', $data);
     }
-        public function status(string $kode): ResponseInterface
+
+    public function status(string $kode): ResponseInterface
     {
         $pesanan = $this->pesananModel->cariDenganKode($kode);
         if (! $pesanan) {
             return $this->response->setStatusCode(404)->setJSON(['ok' => false]);
         }
+
+        $midtransService = new MidtransService();
+        $pesanan         = $midtransService->sinkronkanPesanan($pesanan);
 
         $lunas = $pesanan['status'] !== PesananModel::STATUS_MENUNGGU
             && $pesanan['status'] !== PesananModel::STATUS_BATAL;

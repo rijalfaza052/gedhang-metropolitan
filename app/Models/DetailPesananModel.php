@@ -19,6 +19,7 @@ class DetailPesananModel extends Model
         'jumlah',
         'harga_satuan',
         'subtotal',
+        'catatan',
     ];
 
     protected array $casts = [

@@ -4,7 +4,7 @@
 <div class="space-y-6 max-w-4xl">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <a href="<?= site_url('admin/pesanan') ?>" class="text-xs font-bold text-[#881313] underline">&larr; Kembali ke Daftar Pesanan</a>
+            <a href="<?= site_url('admin/pesanan') ?>" class="text-xs font-bold text-[#3B1B0B] underline">&larr; Kembali ke Daftar Pesanan</a>
             <h1 class="ts-title text-2xl text-[#3B1B0B] mt-1 tabular-nums"><?= esc($pesanan['kode']) ?></h1>
         </div>
         <a href="<?= site_url('struk/' . $pesanan['token_struk']) ?>"
@@ -32,19 +32,48 @@
             <ul class="divide-y divide-[#E8D7B6] text-sm">
                 <?php foreach ($detail as $row): ?>
                     <li class="py-2 flex justify-between gap-2">
-                        <span><?= (int) $row['jumlah'] ?>x <?= esc($row['nama_produk']) ?> - <?= esc($row['nama_menu']) ?> (<?= esc($row['ukuran']) ?>)</span>
-                        <span class="font-bold tabular-nums">Rp<?= number_format((int) $row['subtotal'], 0, ',', '.') ?></span>
+                        <div>
+                            <span><?= (int) $row['jumlah'] ?>x <?= esc($row['nama_produk']) ?> - <?= esc($row['nama_menu']) ?> (<?= esc($row['ukuran']) ?>)</span>
+                            <?php if (! empty($row['catatan'])): ?>
+                                <p class="text-xs text-[#3B1B0B] font-medium">Catatan: <?= esc($row['catatan']) ?></p>
+                            <?php endif; ?>
+                        </div>
+                        <span class="font-bold tabular-nums shrink-0">Rp<?= number_format((int) $row['subtotal'], 0, ',', '.') ?></span>
                     </li>
                 <?php endforeach; ?>
             </ul>
             <div class="flex justify-between font-bold text-base pt-2 border-t border-[#E8D7B6]">
                 <span>Total Produk</span>
-                <span class="text-[#881313] tabular-nums">Rp<?= number_format((int) $pesanan['total'], 0, ',', '.') ?></span>
+                <span class="text-[#3B1B0B] tabular-nums">Rp<?= number_format((int) $pesanan['total'], 0, ',', '.') ?></span>
             </div>
         </div>
 
         <!-- Aksi Admin: Ubah Status (State Machine) & Ongkir -->
         <div class="space-y-6">
+            <?php if (! empty($urlWaPembeli) && $pesanan['status'] === 'Selesai'): ?>
+                <div class="bg-[#FFF4C4] border border-[#EAB308] rounded-2xl p-5 space-y-3 shadow-sm">
+                    <h2 class="font-bold text-base text-[#3B1B0B]">Kabari Pembeli Pesanan Sudah Siap</h2>
+                    <p class="text-xs text-[#6B3F1D]">
+                        Klik tombol di bawah untuk langsung mengirim pesan WhatsApp ke pembeli bahwa pesanannya sudah selesai/siap.
+                    </p>
+                    <a href="<?= esc($urlWaPembeli) ?>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       id="btn-wa-pembeli"
+                       class="w-full min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm">
+                        Kirim Notifikasi WA ke Pembeli
+                    </a>
+                </div>
+                <?php if (session()->getFlashdata('siap_kirim_wa_pembeli')): ?>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', () => {
+                            const btn = document.getElementById('btn-wa-pembeli');
+                            if (btn) window.open(btn.href, '_blank', 'noopener,noreferrer');
+                        });
+                    </script>
+                <?php endif; ?>
+            <?php endif; ?>
+
             <div class="bg-white border border-[#E8D7B6] rounded-2xl p-5 space-y-4 shadow-sm">
                 <h2 class="font-bold text-base text-[#3B1B0B]">Perbarui Status Pesanan</h2>
                 <?php if (empty($statusTujuan)): ?>

@@ -52,6 +52,11 @@
                             <p class="text-sm text-[#6B3F1D] tabular-nums">
                                 Rp<?= number_format((int) $item['harga'], 0, ',', '.') ?> / box
                             </p>
+                            <?php if (! empty($item['catatan'])): ?>
+                                <p class="text-xs text-[#881313] font-medium">
+                                    Catatan: <?= esc($item['catatan']) ?>
+                                </p>
+                            <?php endif; ?>
                         </div>
 
                         <div class="flex items-center justify-between sm:flex-col sm:items-end gap-3">
@@ -60,24 +65,24 @@
                             </p>
 
                             <div class="flex items-center gap-2">
-                                <form action="<?= site_url('keranjang/ubah') ?>" method="post" class="inline-flex items-center border border-[#E8D7B6] rounded-xl overflow-hidden">
+                                <form action="<?= site_url('keranjang/ubah') ?>" method="post" class="inline-flex items-center border-2 border-[#E8D7B6] rounded-xl overflow-hidden">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="key" value="<?= esc($item['key']) ?>">
                                     <button type="submit"
                                             name="jumlah"
                                             value="<?= max(0, (int) $item['jumlah'] - 1) ?>"
                                             aria-label="Kurangi jumlah <?= esc($item['menu']) ?>"
-                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFC21A]/20 font-bold text-[#3B1B0B]">
+                                            class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
                                         -
                                     </button>
-                                    <span class="w-9 text-center text-sm font-bold text-[#3B1B0B] tabular-nums">
+                                    <span class="w-10 text-center text-sm font-bold text-[#3B1B0B] tabular-nums bg-white">
                                         <?= (int) $item['jumlah'] ?>
                                     </span>
                                     <button type="submit"
                                             name="jumlah"
                                             value="<?= min(50, (int) $item['jumlah'] + 1) ?>"
                                             aria-label="Tambah jumlah <?= esc($item['menu']) ?>"
-                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFC21A]/20 font-bold text-[#3B1B0B]">
+                                            class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
                                         +
                                     </button>
                                 </form>
@@ -98,7 +103,7 @@
 
             <!-- Kolom Kanan: Ringkasan & Form Data Pemesanan -->
             <div class="lg:col-span-5 bg-white border border-[#E8D7B6] rounded-2xl overflow-hidden shadow-sm">
-                <div class="bg-[#FFF9EC] border-b border-[#E8D7B6] px-5 sm:px-6 py-4 space-y-2">
+                <div class="bg-white border-b border-[#E8D7B6] px-5 sm:px-6 py-4 space-y-2">
                     <h2 class="text-lg font-bold text-[#3B1B0B]">Ringkasan Pesanan</h2>
                     <div class="flex items-center justify-between text-sm text-[#6B3F1D]">
                         <span>Total Box</span>
@@ -111,14 +116,9 @@
                 </div>
 
                 <div class="p-5 sm:p-6 space-y-5">
-                    <?php if (! $statusToko['buka']): ?>
-                        <div class="rounded-xl bg-[#881313] text-white p-4 text-xs sm:text-sm leading-relaxed">
-                            Outlet sedang tutup (Jam buka: <?= esc($pengaturan['jam_buka']) ?>). Pemesanan baru dapat dilakukan saat outlet buka.
-                        </div>
-                    <?php endif; ?>
-
                     <form action="<?= site_url('pesanan') ?>" method="post" class="space-y-4" data-checkout-form>
                         <?= csrf_field() ?>
+                        <input type="hidden" name="idempotency_key" value="<?= esc(bin2hex(random_bytes(16))) ?>">
 
                         <div>
                             <label for="nama_pemesan" class="block text-sm font-semibold text-[#3B1B0B] mb-1">
@@ -202,7 +202,7 @@
 
                         <button type="submit"
                                 <?= $statusToko['buka'] ? '' : 'disabled' ?>
-                                class="w-full min-h-[48px] px-5 py-3 rounded-full font-bold text-sm sm:text-base transition-colors <?= $statusToko['buka'] ? 'bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B]' : 'bg-[#FFF9EC] text-[#6B3F1D] cursor-not-allowed' ?>">
+                                class="w-full min-h-[48px] px-5 py-3 rounded-full font-bold text-sm sm:text-base transition-colors <?= $statusToko['buka'] ? 'bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B]' : 'bg-[#FFC21A]/80 text-[#3B1B0B] cursor-not-allowed' ?>">
                             <?= $statusToko['buka'] ? 'Lanjut ke Pembayaran QRIS' : 'Outlet Tutup (' . esc($pengaturan['jam_buka']) . ')' ?>
                         </button>
                     </form>

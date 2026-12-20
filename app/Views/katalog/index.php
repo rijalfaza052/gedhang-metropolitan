@@ -12,11 +12,12 @@
                     Satu box berisi satu varian rasa. Pilih jenis olahan dulu, lalu pilih Box M atau Box L pada rasa yang diinginkan.
                 </p>
             </div>
-            <?php if (! $statusToko['buka']): ?>
-                <p class="text-xs sm:text-sm font-semibold text-[#881313] self-start sm:self-end">
-                    Outlet tutup (buka <?= esc($pengaturan['jam_buka']) ?>). Menu tetap dapat dilihat.
-                </p>
-            <?php endif; ?>
+            <div class="inline-flex flex-wrap items-center gap-2 sm:gap-3 px-4 py-2.5 rounded-2xl bg-[#FFF9EC] border border-[#3B1B0B]/15 text-xs sm:text-sm text-[#3B1B0B] self-start sm:self-end">
+                <span class="font-bold text-[#881313]">Isi Box:</span>
+                <span class="font-semibold tabular-nums">Box M = 20 biji</span>
+                <span class="text-[#6B3F1D]" aria-hidden="true">|</span>
+                <span class="font-semibold tabular-nums">Box L = 30 biji</span>
+            </div>
         </div>
 
         <!-- Langkah 1: Pilih Jenis Produk -->
@@ -30,7 +31,7 @@
                 <div class="grid gap-3 sm:grid-cols-2 max-w-2xl">
                     <?php foreach ($daftarProduk as $produk): ?>
                         <?php $checked = ($produkTerpilih === $produk['id']); ?>
-                        <label class="flex items-center gap-3 p-3 rounded-2xl border-2 transition-colors min-h-[56px] <?= $checked ? 'border-[#881313] bg-[#FFC21A]/25' : 'border-[#E8D7B6] bg-white hover:border-[#6B3F1D]' ?>"
+                        <label class="flex items-center gap-3 p-3 rounded-2xl border-2 transition-colors min-h-[56px] <?= $checked ? 'border-[#881313] bg-[#FFC21A]' : 'border-[#E8D7B6] bg-white hover:border-[#6B3F1D]' ?>"
                                data-produk-card>
                             <input type="radio"
                                    name="pilihan_produk"
@@ -188,6 +189,13 @@
                                             </button>
                                         </div>
                                     </div>
+
+                                    <input type="text"
+                                           name="catatan"
+                                           maxlength="150"
+                                           placeholder="Catatan rasa/topping (opsional)"
+                                           aria-label="Catatan untuk <?= esc($item['nama']) ?>"
+                                           class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-xs text-[#3B1B0B] placeholder:text-[#6B3F1D]/70 focus:outline-2 focus:outline-[#881313]">
 
                                     <p data-form-error class="hidden text-xs font-semibold text-[#881313]"></p>
 

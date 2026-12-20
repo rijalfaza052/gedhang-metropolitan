@@ -24,7 +24,7 @@
                 <form action="<?= site_url('admin/logout') ?>" method="post" class="inline">
                     <?= csrf_field() ?>
                     <button type="submit"
-                            class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#881313] hover:bg-[#6E0E0E] text-white text-xs font-bold">
+                            class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] text-xs font-bold">
                         Logout
                     </button>
                 </form>
@@ -40,7 +40,7 @@
         <?php endif; ?>
 
         <?php if (session()->getFlashdata('error')): ?>
-            <div role="alert" class="mb-6 rounded-xl bg-[#881313] text-white px-4 py-3 text-sm font-semibold">
+            <div role="alert" class="mb-6 rounded-xl bg-[#3B1B0B] text-[#FFF9EC] px-4 py-3 text-sm font-semibold">
                 <?= esc((string) session()->getFlashdata('error')) ?>
             </div>
         <?php endif; ?>

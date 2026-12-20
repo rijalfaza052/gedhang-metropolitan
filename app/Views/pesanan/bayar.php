@@ -63,10 +63,19 @@
                             class="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-base transition-colors">
                         Bayar Sekarang (QRIS)
                     </button>
+                    <a href="<?= site_url('struk/' . $pesanan['token_struk']) ?>"
+                       class="w-full min-h-[44px] inline-flex items-center justify-center px-6 py-2.5 rounded-full border-2 border-[#3B1B0B] hover:bg-[#3B1B0B] hover:text-[#FFF1D6] text-[#3B1B0B] font-bold text-sm transition-colors">
+                        Sudah Bayar? Cek Status &amp; Buka Struk
+                    </a>
                     <p id="pesan-status-bayar" class="text-xs text-center text-[#6B3F1D]">
                         Jika popup QRIS tertutup sebelum selesai, klik tombol di atas untuk membuka pembayaran lagi.
                     </p>
                 </div>
+            <?php else: ?>
+                <a href="<?= site_url('struk/' . $pesanan['token_struk']) ?>"
+                   class="w-full min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-base transition-colors">
+                    Buka Struk Digital &amp; Kirim ke WhatsApp
+                </a>
             <?php endif; ?>
         </div>
     </div>
@@ -82,6 +91,22 @@
             const infoEl = document.getElementById('pesan-status-bayar');
             const snapToken = <?= json_encode($snapToken) ?>;
             const urlStruk = <?= json_encode(site_url('struk/' . $pesanan['token_struk'])) ?>;
+            const urlStatus = <?= json_encode(site_url('pesanan/' . $pesanan['kode'] . '/status')) ?>;
+            let timerPolling = null;
+
+            const mulaiPollingStatus = () => {
+                if (timerPolling) return;
+                timerPolling = setInterval(async () => {
+                    try {
+                        const res = await fetch(urlStatus);
+                        const data = await res.json();
+                        if (data && data.lunas) {
+                            clearInterval(timerPolling);
+                            window.location.href = data.url_struk || urlStruk;
+                        }
+                    } catch (e) {}
+                }, 4000);
+            };
 
             const bukaSnap = () => {
                 if (typeof window.snap === 'undefined') return;
@@ -91,12 +116,14 @@
                     },
                     onPending: () => {
                         if (infoEl) infoEl.textContent = 'Menunggu konfirmasi pembayaran QRIS...';
+                        mulaiPollingStatus();
                     },
                     onError: () => {
                         if (infoEl) infoEl.textContent = 'Pembayaran gagal. Silakan klik tombol untuk mencoba lagi.';
                     },
                     onClose: () => {
                         if (btnBayar) btnBayar.textContent = 'Bayar Lagi (QRIS)';
+                        mulaiPollingStatus();
                     }
                 });
             };

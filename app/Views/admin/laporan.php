@@ -43,7 +43,7 @@
                             <tr>
                                 <td class="px-4 py-3 font-bold tabular-nums"><?= esc($r['bulan']) ?></td>
                                 <td class="px-4 py-3 tabular-nums"><?= (int) $r['jumlah_transaksi'] ?> pesanan</td>
-                                <td class="px-4 py-3 font-bold text-[#881313] tabular-nums">
+                                <td class="px-4 py-3 font-bold text-[#3B1B0B] tabular-nums">
                                     Rp<?= number_format((int) $r['total_omzet'], 0, ',', '.') ?>
                                 </td>
                             </tr>

@@ -50,7 +50,7 @@ class CartService
         ];
     }
 
-    public function tambah(int $produkId, int $menuId, string $ukuran, int $jumlah): array
+    public function tambah(int $produkId, int $menuId, string $ukuran, int $jumlah, string $catatan = ''): array
     {
         $ukuran = strtoupper(trim($ukuran));
         if (! in_array($ukuran, ['M', 'L'], true)) {
@@ -71,9 +71,10 @@ class CartService
             return ['ok' => false, 'pesan' => 'Varian menu tidak ditemukan atau sedang habis.'];
         }
 
-        $hargaSatuan = $ukuran === 'L' ? (int) $menu['harga_l'] : (int) $menu['harga_m'];
-        $foto        = $this->menuModel->resolusiFoto($menu);
-        $key         = $this->hitungKey($produkId, $menuId, $ukuran);
+        $catatanBersih = mb_substr(trim($catatan), 0, 150);
+        $hargaSatuan   = $ukuran === 'L' ? (int) $menu['harga_l'] : (int) $menu['harga_m'];
+        $foto          = $this->menuModel->resolusiFoto($menu);
+        $key           = $this->hitungKey($produkId, $menuId, $ukuran, $catatanBersih);
 
         $keranjang = session()->get(self::SESSION_KEY) ?? [];
 
@@ -94,6 +95,7 @@ class CartService
                 'harga'     => $hargaSatuan,
                 'jumlah'    => $jumlah,
                 'subtotal'  => $jumlah * $hargaSatuan,
+                'catatan'   => $catatanBersih,
                 'foto_path' => $foto['path'],
             ];
         }
@@ -136,8 +138,10 @@ class CartService
         session()->remove(self::SESSION_KEY);
     }
 
-    private function hitungKey(int $produkId, int $menuId, string $ukuran): string
+    private function hitungKey(int $produkId, int $menuId, string $ukuran, string $catatan = ''): string
     {
-        return "{$produkId}_{$menuId}_{$ukuran}";
+        $hashCatatan = $catatan !== '' ? '_' . substr(md5(strtolower($catatan)), 0, 8) : '';
+
+        return "{$produkId}_{$menuId}_{$ukuran}{$hashCatatan}";
     }
 }
