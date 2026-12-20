@@ -9,7 +9,7 @@
 
     <div class="grid gap-4 sm:grid-cols-3">
         <div class="bg-white border border-[#E8D7B6] rounded-2xl p-5 shadow-sm">
-            <p class="text-xs font-semibold text-[#6B3F1D]">Perlu Diproses (Dibayar / Diproses)</p>
+            <p class="text-xs font-semibold text-[#6B3F1D]">Perlu Diselesaikan (Sudah Dibayar)</p>
             <p class="mt-2 text-3xl font-bold text-[#881313] tabular-nums"><?= (int) $perluDiproses ?></p>
         </div>
         <div class="bg-white border border-[#E8D7B6] rounded-2xl p-5 shadow-sm">

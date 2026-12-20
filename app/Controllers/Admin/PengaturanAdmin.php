@@ -25,14 +25,25 @@ class PengaturanAdmin extends BaseController
     {
         $model = new PengaturanModel();
         $row   = $model->first();
+        $bagian = (string) $this->request->getPost('bagian');
 
-        $data = [
-            'nama_toko'     => trim((string) $this->request->getPost('nama_toko')),
-            'alamat'        => trim((string) $this->request->getPost('alamat')),
-            'jam_buka'      => trim((string) $this->request->getPost('jam_buka')),
-            'no_wa'         => trim((string) $this->request->getPost('no_wa')),
-            'info_aplikasi' => trim((string) $this->request->getPost('info_aplikasi')),
-        ];
+        if ($bagian === 'hero') {
+            $data = [
+                'hero_judul'     => trim((string) $this->request->getPost('hero_judul')),
+                'hero_tagline'   => trim((string) $this->request->getPost('hero_tagline')),
+                'hero_deskripsi' => trim((string) $this->request->getPost('hero_deskripsi')),
+            ];
+            $pesan = 'Teks Hero Beranda berhasil disimpan.';
+        } else {
+            $data = [
+                'nama_toko'     => trim((string) $this->request->getPost('nama_toko')),
+                'alamat'        => trim((string) $this->request->getPost('alamat')),
+                'jam_buka'      => trim((string) $this->request->getPost('jam_buka')),
+                'no_wa'         => trim((string) $this->request->getPost('no_wa')),
+                'info_aplikasi' => trim((string) $this->request->getPost('info_aplikasi')),
+            ];
+            $pesan = 'Pengaturan identitas toko berhasil disimpan.';
+        }
 
         if ($row) {
             $model->update($row['id'], $data);
@@ -40,6 +51,6 @@ class PengaturanAdmin extends BaseController
             $model->insert($data);
         }
 
-        return redirect()->to(site_url('admin/pengaturan'))->with('sukses', 'Pengaturan toko berhasil disimpan.');
+        return redirect()->to(site_url('admin/pengaturan'))->with('sukses', $pesan);
     }
 }

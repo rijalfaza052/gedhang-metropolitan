@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\DetailPesananModel;
 use App\Models\PembayaranModel;
 use App\Models\PesananModel;
+use App\Services\MidtransService;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Struk extends BaseController
@@ -20,6 +21,27 @@ class Struk extends BaseController
         $pesanan = $pesananModel->cariDenganToken($token);
         if (! $pesanan) {
             throw PageNotFoundException::forPageNotFound('Struk pesanan tidak ditemukan.');
+        }
+
+        // Sinkronkan status langsung ke API Midtrans bila masih Menunggu Pembayaran (berguna di localhost)
+        if ($pesanan['status'] === PesananModel::STATUS_MENUNGGU) {
+            $midtrans = new MidtransService();
+            $cek      = $midtrans->cekStatusTransaksi((string) $pesanan['kode']);
+            if (! empty($cek['lunas'])) {
+                $pesananModel->update($pesanan['id'], ['status' => PesananModel::STATUS_DIBAYAR]);
+                $pesanan['status'] = PesananModel::STATUS_DIBAYAR;
+
+                if (! $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id'])) {
+                    $pembayaranModel->insert([
+                        'pesanan_id'           => (int) $pesanan['id'],
+                        'id_transaksi_gateway' => $cek['transaction_id'] !== '' ? $cek['transaction_id'] : null,
+                        'metode'               => $cek['payment_type'] ?? 'qris',
+                        'jumlah'               => (int) $pesanan['total'],
+                        'status'               => 'Lunas',
+                        'dibayar_pada'         => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
         }
 
         $detail     = $detailModel->ambilBerdasarkanPesanan((int) $pesanan['id']);
@@ -52,8 +74,7 @@ class Struk extends BaseController
             . 'Pengambilan: ' . ($pesanan['cara_ambil'] === 'gosend' ? 'Diantar GoSend' : 'Ambil di Tempat') . "\n"
             . (! empty($pesanan['alamat_kirim']) ? "Info: {$pesanan['alamat_kirim']}\n" : '')
             . "\nRincian:\n" . implode("\n", $barisItem) . "\n\n"
-            . 'Total: Rp' . number_format((int) $pesanan['total'], 0, ',', '.') . "\n"
-            . 'Struk Digital: ' . site_url('struk/' . $pesanan['token_struk']);
+            . 'Total: Rp' . number_format((int) $pesanan['total'], 0, ',', '.');
 
         $data = array_merge($dataDasar, [
             'pesanan'    => $pesanan,

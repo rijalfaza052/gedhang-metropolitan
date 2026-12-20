@@ -15,10 +15,7 @@ class Dashboard extends BaseController
         $pesananModel = new PesananModel();
         $db           = Database::connect();
 
-        $perluDiproses = $pesananModel->whereIn('status', [
-            PesananModel::STATUS_DIBAYAR,
-            PesananModel::STATUS_DIPROSES,
-        ])->countAllResults();
+        $perluDiproses = $pesananModel->where('status', PesananModel::STATUS_DIBAYAR)->countAllResults();
 
         $totalSelesai = $pesananModel->where('status', PesananModel::STATUS_SELESAI)
             ->countAllResults();

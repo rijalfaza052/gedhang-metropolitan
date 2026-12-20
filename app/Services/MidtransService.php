@@ -77,6 +77,7 @@ class MidtransService
                 ],
                 'json'        => $payload,
                 'http_errors' => false,
+                'verify'      => $this->isProduction,
                 'timeout'     => 15,
             ]);
 
@@ -105,5 +106,43 @@ class MidtransService
         $expected = hash('sha512', $orderId . $statusCode . $grossAmount . $this->serverKey);
 
         return hash_equals($expected, $signatureKey);
+    }
+
+    public function cekStatusTransaksi(string $orderId): array
+    {
+        if ($this->serverKey === '' || str_contains($this->serverKey, 'ISI_SERVER_KEY')) {
+            return ['ok' => false, 'lunas' => false];
+        }
+
+        $endpoint = $this->isProduction
+            ? "https://api.midtrans.com/v2/{$orderId}/status"
+            : "https://api.sandbox.midtrans.com/v2/{$orderId}/status";
+
+        try {
+            $client   = Services::curlrequest();
+            $response = $client->get($endpoint, [
+                'headers' => [
+                    'Accept'        => 'application/json',
+                    'Authorization' => 'Basic ' . base64_encode($this->serverKey . ':'),
+                ],
+                'http_errors' => false,
+                'verify'      => $this->isProduction,
+                'timeout'     => 10,
+            ]);
+
+            $body      = json_decode((string) $response->getBody(), true);
+            $trxStatus = (string) ($body['transaction_status'] ?? '');
+            $lunas     = in_array($trxStatus, ['settlement', 'capture'], true);
+
+            return [
+                'ok'                 => $response->getStatusCode() === 200,
+                'lunas'              => $lunas,
+                'transaction_status' => $trxStatus,
+                'transaction_id'     => (string) ($body['transaction_id'] ?? ''),
+                'payment_type'       => (string) ($body['payment_type'] ?? 'qris'),
+            ];
+        } catch (Throwable $e) {
+            return ['ok' => false, 'lunas' => false];
+        }
     }
 }

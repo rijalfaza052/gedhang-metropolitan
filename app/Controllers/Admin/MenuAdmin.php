@@ -6,19 +6,36 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
 use App\Models\MenuModel;
+use App\Models\ProdukModel;
 use CodeIgniter\HTTP\RedirectResponse;
 
 class MenuAdmin extends BaseController
 {
     public function index(): string
     {
-        $menuModel = new MenuModel();
-        $semuaMenu = $menuModel->orderBy('id', 'ASC')->findAll();
+        $menuModel   = new MenuModel();
+        $produkModel = new ProdukModel();
 
         return view('admin/menu_index', [
-            'title'     => 'Kelola Menu - Admin Gedhang Metropolitan',
-            'semuaMenu' => $semuaMenu,
+            'title'       => 'Kelola Menu - Admin Gedhang Metropolitan',
+            'semuaProduk' => $produkModel->orderBy('id', 'ASC')->findAll(),
+            'semuaMenu'   => $menuModel->orderBy('id', 'ASC')->findAll(),
         ]);
+    }
+
+    public function simpanProduk(int $id): RedirectResponse
+    {
+        $produkModel = new ProdukModel();
+        $produk      = $produkModel->find($id);
+
+        if (! $produk) {
+            return redirect()->to(site_url('admin/menu'))->with('error', 'Produk tidak ditemukan.');
+        }
+
+        $aktif = $this->request->getPost('aktif') === '1' ? 'true' : 'false';
+        $produkModel->update($id, ['aktif' => $aktif]);
+
+        return redirect()->to(site_url('admin/menu'))->with('sukses', 'Status olahan ' . $produk['nama'] . ' diperbarui.');
     }
 
     public function simpan(int $id): RedirectResponse

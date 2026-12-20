@@ -29,6 +29,7 @@ $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->get('laporan', 'Admin\Laporan::index');
     $routes->get('laporan/csv', 'Admin\Laporan::exportCsv');
     $routes->get('menu', 'Admin\MenuAdmin::index');
+    $routes->post('produk/(:num)', 'Admin\MenuAdmin::simpanProduk/$1');
     $routes->post('menu/(:num)', 'Admin\MenuAdmin::simpan/$1');
     $routes->get('pengaturan', 'Admin\PengaturanAdmin::index');
     $routes->post('pengaturan', 'Admin\PengaturanAdmin::simpan');

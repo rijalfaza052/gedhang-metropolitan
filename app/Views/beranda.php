@@ -28,7 +28,7 @@
 
                 <div class="relative inline-block">
                     <h1 class="ts-title text-[#FFF1D6] leading-[0.98]" style="font-size: clamp(2.35rem, 5vw, 3.85rem);">
-                        Gedhang<br>Metropolitan
+                        <?= nl2br(esc($pengaturan['hero_judul'] ?? 'Gedhang Metropolitan')) ?>
                     </h1>
                     <svg aria-hidden="true" class="hidden sm:block absolute -top-2 -right-8 w-7 h-7 text-[#FFC21A]" viewBox="0 0 32 32" fill="none">
                         <path d="M6 12L14 5M11 18L24 14M12 24L22 25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
@@ -36,11 +36,11 @@
                 </div>
 
                 <p class="text-xl sm:text-2xl italic font-semibold text-[#FFF1D6] tracking-tight">
-                    Renyah di Luar, 30 Rasa Glaze!
+                    <?= esc($pengaturan['hero_tagline'] ?? 'Renyah di Luar, 30 Rasa Glaze!') ?>
                 </p>
 
                 <p class="text-sm sm:text-base text-[#E8C79B] leading-relaxed max-w-md">
-                    Nikmati olahan pisang hangat dengan topping melimpah pilihan Box M atau L, bayar lewat QRIS, lalu konfirmasi langsung ke WhatsApp outlet.
+                    <?= esc($pengaturan['hero_deskripsi'] ?? 'Nikmati olahan pisang hangat dengan topping melimpah pilihan Box M atau L, bayar lewat QRIS, lalu konfirmasi langsung ke WhatsApp outlet.') ?>
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -180,7 +180,7 @@
         <?php if (empty($daftarProduk)): ?>
             <p class="text-sm text-[#6B3F1D]">Produk sedang diperbarui oleh outlet.</p>
         <?php else: ?>
-            <div class="grid gap-6 md:grid-cols-2">
+            <div class="grid gap-6 md:grid-cols-2 max-w-4xl">
                 <?php foreach ($daftarProduk as $produk): ?>
                     <?php $slugProduk = strtolower(str_replace(' ', '-', $produk['nama'])); ?>
                     <a href="<?= site_url('menu/' . $slugProduk) ?>"
@@ -191,7 +191,7 @@
                              width="600"
                              height="450"
                              loading="lazy"
-                             class="w-full aspect-[4/3] object-cover bg-[#FFF9EC]">
+                             class="w-full h-52 sm:h-60 object-cover bg-[#FFF9EC]">
                         <div class="p-5 sm:p-6 flex items-center justify-between gap-4">
                             <div>
                                 <h3 class="ts-title text-xl text-[#3B1B0B]"><?= esc($produk['nama']) ?></h3>

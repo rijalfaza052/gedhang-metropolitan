@@ -11,7 +11,16 @@ class PengaturanModel extends Model
     protected $table         = 'pengaturan_toko';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
-    protected $allowedFields = ['nama_toko', 'alamat', 'jam_buka', 'no_wa', 'info_aplikasi'];
+    protected $allowedFields = [
+        'nama_toko',
+        'alamat',
+        'jam_buka',
+        'no_wa',
+        'info_aplikasi',
+        'hero_judul',
+        'hero_tagline',
+        'hero_deskripsi',
+    ];
 
     protected array $casts = [
         'id' => 'int',

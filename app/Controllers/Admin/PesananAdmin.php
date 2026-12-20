@@ -14,10 +14,7 @@ class PesananAdmin extends BaseController
 {
     public const TRANSISI_SAH = [
         PesananModel::STATUS_MENUNGGU => [PesananModel::STATUS_DIBAYAR, PesananModel::STATUS_BATAL],
-        PesananModel::STATUS_DIBAYAR  => [PesananModel::STATUS_DIPROSES, PesananModel::STATUS_BATAL],
-        PesananModel::STATUS_DIPROSES => [PesananModel::STATUS_SIAP, PesananModel::STATUS_DIKIRIM, PesananModel::STATUS_BATAL],
-        PesananModel::STATUS_SIAP     => [PesananModel::STATUS_SELESAI],
-        PesananModel::STATUS_DIKIRIM  => [PesananModel::STATUS_SELESAI],
+        PesananModel::STATUS_DIBAYAR  => [PesananModel::STATUS_SELESAI, PesananModel::STATUS_BATAL],
         PesananModel::STATUS_SELESAI  => [],
         PesananModel::STATUS_BATAL    => [],
     ];
