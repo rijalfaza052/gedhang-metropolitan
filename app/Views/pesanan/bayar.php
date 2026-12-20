@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <section class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
     <div class="bg-white border border-[#E8D7B6] rounded-2xl overflow-hidden shadow-sm">
-        <div class="bg-[#FFF4C4] border-b border-[#E8D7B6] px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-[#FFF9EC] border-b border-[#E8D7B6] px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-[#881313]">Pembayaran QRIS</p>
                 <h1 class="ts-title text-xl sm:text-2xl text-[#3B1B0B] tabular-nums"><?= esc($pesanan['kode']) ?></h1>

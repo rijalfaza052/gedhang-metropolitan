@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<section class="bg-[#FFF4C4] border-b border-[#E8D7B6]">
+<section class="bg-[#FFF9EC] border-b border-[#E8D7B6]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
@@ -68,7 +68,7 @@
             <button type="button"
                     data-filter-kelompok="<?= esc($kelompok) ?>"
                     aria-pressed="false"
-                    class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-white border border-[#E8D7B6] text-[#5C2E11] hover:bg-[#FFF4C4]">
+                    class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-white border border-[#E8D7B6] text-[#5C2E11] hover:bg-[#FFF9EC]">
                 <?= esc($kelompok) ?> (<?= count($items) ?>)
             </button>
         <?php endforeach; ?>
@@ -76,7 +76,7 @@
 </div>
 
 <!-- Daftar 4 Kelompok dengan Horizontal Scroll Strip -->
-<section class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+<section class="bg-[#FFF9EC] max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
     <?php foreach ($menuPerKelompok as $kelompok => $items): ?>
         <?php $stripId = 'strip-' . strtolower($kelompok); ?>
         <div id="kelompok-<?= esc(strtolower($kelompok)) ?>"
@@ -95,14 +95,14 @@
                             data-scroll-target="<?= esc($stripId) ?>"
                             data-scroll-dir="prev"
                             aria-label="Geser kelompok <?= esc($kelompok) ?> ke kiri"
-                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8D7B6] bg-white hover:bg-[#FFF4C4] text-[#3B1B0B] font-bold">
+                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] font-bold">
                         &larr;
                     </button>
                     <button type="button"
                             data-scroll-target="<?= esc($stripId) ?>"
                             data-scroll-dir="next"
                             aria-label="Geser kelompok <?= esc($kelompok) ?> ke kanan"
-                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8D7B6] bg-white hover:bg-[#FFF4C4] text-[#3B1B0B] font-bold">
+                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] font-bold">
                         &rarr;
                     </button>
                 </div>
@@ -143,7 +143,7 @@
 
                                     <!-- Pilihan Ukuran M atau L (wajib dipilih, tidak auto-terpilih) -->
                                     <div class="grid grid-cols-2 gap-2 pt-1">
-                                        <label class="flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg border border-[#E8D7B6] bg-[#FFF9EC] text-xs sm:text-sm font-semibold text-[#3B1B0B]">
+                                        <label class="flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg border-2 border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] text-xs sm:text-sm font-semibold text-[#3B1B0B]">
                                             <input type="radio"
                                                    name="ukuran"
                                                    value="M"
@@ -151,7 +151,7 @@
                                                    class="accent-[#881313]">
                                             <span>Box M</span>
                                         </label>
-                                        <label class="flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg border border-[#E8D7B6] bg-[#FFF9EC] text-xs sm:text-sm font-semibold text-[#3B1B0B]">
+                                        <label class="flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg border-2 border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] text-xs sm:text-sm font-semibold text-[#3B1B0B]">
                                             <input type="radio"
                                                    name="ukuran"
                                                    value="L"
@@ -165,11 +165,11 @@
                                 <div class="space-y-2 pt-1">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-xs font-medium text-[#6B3F1D]">Jumlah:</span>
-                                        <div class="inline-flex items-center border border-[#E8D7B6] rounded-xl overflow-hidden">
+                                        <div class="inline-flex items-center border-2 border-[#E8D7B6] rounded-xl overflow-hidden">
                                             <button type="button"
                                                     data-qty-btn="-1"
                                                     aria-label="Kurangi jumlah <?= esc($item['nama']) ?>"
-                                                    class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFF4C4] font-bold text-[#3B1B0B]">
+                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
                                                 -
                                             </button>
                                             <input type="number"
@@ -183,7 +183,7 @@
                                             <button type="button"
                                                     data-qty-btn="1"
                                                     aria-label="Tambah jumlah <?= esc($item['nama']) ?>"
-                                                    class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFF4C4] font-bold text-[#3B1B0B]">
+                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
                                                 +
                                             </button>
                                         </div>
@@ -192,7 +192,7 @@
                                     <p data-form-error class="hidden text-xs font-semibold text-[#881313]"></p>
 
                                     <button type="submit"
-                                            class="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm transition-colors">
+                                            class="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 text-[#3B1B0B] font-bold text-sm transition-colors">
                                         Tambah ke Keranjang
                                     </button>
                                 </div>

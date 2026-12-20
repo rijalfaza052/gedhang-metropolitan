@@ -12,7 +12,7 @@
             </p>
         </div>
         <a href="<?= site_url('menu') ?>"
-           class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full border border-[#E8D7B6] bg-white hover:bg-[#FFF4C4] text-sm font-semibold text-[#3B1B0B] self-start">
+           class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full border border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] self-start">
             + Tambah Menu Lain
         </a>
     </div>
@@ -67,7 +67,7 @@
                                             name="jumlah"
                                             value="<?= max(0, (int) $item['jumlah'] - 1) ?>"
                                             aria-label="Kurangi jumlah <?= esc($item['menu']) ?>"
-                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFF4C4] font-bold text-[#3B1B0B]">
+                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFC21A]/20 font-bold text-[#3B1B0B]">
                                         -
                                     </button>
                                     <span class="w-9 text-center text-sm font-bold text-[#3B1B0B] tabular-nums">
@@ -77,7 +77,7 @@
                                             name="jumlah"
                                             value="<?= min(50, (int) $item['jumlah'] + 1) ?>"
                                             aria-label="Tambah jumlah <?= esc($item['menu']) ?>"
-                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFF4C4] font-bold text-[#3B1B0B]">
+                                            class="w-11 h-11 flex items-center justify-center bg-[#FFF9EC] hover:bg-[#FFC21A]/20 font-bold text-[#3B1B0B]">
                                         +
                                     </button>
                                 </form>
@@ -98,7 +98,7 @@
 
             <!-- Kolom Kanan: Ringkasan & Form Data Pemesanan -->
             <div class="lg:col-span-5 bg-white border border-[#E8D7B6] rounded-2xl overflow-hidden shadow-sm">
-                <div class="bg-[#FFF4C4] border-b border-[#E8D7B6] px-5 sm:px-6 py-4 space-y-2">
+                <div class="bg-[#FFF9EC] border-b border-[#E8D7B6] px-5 sm:px-6 py-4 space-y-2">
                     <h2 class="text-lg font-bold text-[#3B1B0B]">Ringkasan Pesanan</h2>
                     <div class="flex items-center justify-between text-sm text-[#6B3F1D]">
                         <span>Total Box</span>
@@ -162,7 +162,7 @@
                             </div>
                         </fieldset>
 
-                        <div data-alamat-gosend class="hidden space-y-3 rounded-xl border border-[#E8D7B6] bg-[#FFF4C4]/70 p-3.5">
+                        <div data-alamat-gosend class="hidden space-y-3 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] p-3.5">
                             <div>
                                 <label for="alamat_kirim" class="block text-sm font-semibold text-[#3B1B0B] mb-1">
                                     Alamat Lengkap Pengantaran <span class="text-[#881313]">*</span>
@@ -202,7 +202,7 @@
 
                         <button type="submit"
                                 <?= $statusToko['buka'] ? '' : 'disabled' ?>
-                                class="w-full min-h-[48px] px-5 py-3 rounded-full font-bold text-sm sm:text-base transition-colors <?= $statusToko['buka'] ? 'bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B]' : 'bg-[#FFF4C4] text-[#6B3F1D] cursor-not-allowed' ?>">
+                                class="w-full min-h-[48px] px-5 py-3 rounded-full font-bold text-sm sm:text-base transition-colors <?= $statusToko['buka'] ? 'bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B]' : 'bg-[#FFF9EC] text-[#6B3F1D] cursor-not-allowed' ?>">
                             <?= $statusToko['buka'] ? 'Lanjut ke Pembayaran QRIS' : 'Outlet Tutup (' . esc($pengaturan['jam_buka']) . ')' ?>
                         </button>
                     </form>

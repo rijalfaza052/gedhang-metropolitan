@@ -30,10 +30,11 @@ abstract class BaseController extends Controller
         }
 
         return [
-            'title'           => $title,
-            'pengaturan'      => $pengaturanModel->ambilPengaturan(),
-            'statusToko'      => $jamBukaService->cekStatus(),
-            'jumlahKeranjang' => $jumlahKeranjang,
+            'title'             => $title,
+            'pengaturan'        => $pengaturanModel->ambilPengaturan(),
+            'statusToko'        => $jamBukaService->cekStatus(),
+            'jumlahKeranjang'   => $jumlahKeranjang,
+            'popupOperasional'  => $jamBukaService->cekPopupOperasional(),
         ];
     }
 }

@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<section class="bg-[#F7ECD4] py-12 px-4 sm:px-6">
+<section class="bg-[#FFF9EC] py-12 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto">
         <h1 class="text-3xl sm:text-4xl font-bold leading-tight">
             <?= esc($namaToko) ?>

@@ -4,7 +4,7 @@
 <section class="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
     <div class="bg-white border border-[#E8D7B6] rounded-2xl overflow-hidden shadow-sm">
         <!-- Header Struk -->
-        <div class="bg-[#FFF4C4] border-b border-[#E8D7B6] px-5 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-[#FFF9EC] border-b border-[#E8D7B6] px-5 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-[#6B3F1D]">Struk Digital</p>
                 <h1 class="ts-title text-xl sm:text-2xl text-[#3B1B0B] tabular-nums"><?= esc($pesanan['kode']) ?></h1>
@@ -65,7 +65,7 @@
             </div>
 
             <?php if ($pesanan['cara_ambil'] === 'gosend'): ?>
-                <p class="text-xs text-[#6B3F1D] bg-[#FFF4C4]/70 border border-[#E8D7B6] rounded-xl p-3">
+                <p class="text-xs text-[#6B3F1D] bg-[#FFF9EC] border border-[#E8D7B6] rounded-xl p-3">
                     Catatan: Total di atas adalah harga produk. Ongkos kirim GoSend dikoordinasikan terpisah melalui WhatsApp outlet.
                 </p>
             <?php endif; ?>
