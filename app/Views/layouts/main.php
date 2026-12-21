@@ -17,14 +17,23 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
     <link rel="stylesheet" href="<?= base_url('assets/libs/lenis/lenis.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/font.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('gm_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
-<body class="bg-[#FFF9EC] text-[#3B1B0B] antialiased overflow-x-clip min-h-screen flex flex-col">
+<body class="bg-[#FFF9EC] text-[#3B1B0B] dark:bg-[#1E0E06] dark:text-white antialiased overflow-x-clip min-h-screen flex flex-col">
     <a href="#konten-utama"
        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#FFC21A] focus:text-[#3B1B0B] focus:font-semibold focus:outline-2 focus:outline-[#881313]">
         Langsung ke konten utama
     </a>
 
-    <header class="sticky top-0 z-50 bg-[#46210B]/95 backdrop-blur border-b border-[#3B1B0B]/30 text-white">
+    <header class="sticky top-0 z-50 bg-[#46210B]/95 dark:bg-[#1E0E06]/95 backdrop-blur border-b border-[#3B1B0B]/30 dark:border-white/12 text-[#FFC21A] dark:text-white print:hidden">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="<?= site_url('/') ?>" class="flex items-center gap-2.5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded-lg">
                 <span class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#881313] shrink-0 bg-[#FFC21A]">
@@ -34,19 +43,32 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
                          height="40"
                          class="w-full h-full object-cover scale-[1.06]">
                 </span>
-                <span class="font-bold text-base sm:text-xl leading-tight tracking-tight text-white">
+                <span class="font-bold text-base sm:text-xl leading-tight tracking-tight text-[#FFC21A] dark:text-white">
                     <?= esc($toko['nama_toko']) ?>
                 </span>
             </a>
 
-            <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-semibold text-white/80">
-                <a href="<?= site_url('/') ?>" class="py-2 hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Beranda</a>
-                <a href="<?= site_url('menu') ?>" class="py-2 hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Menu</a>
-                <a href="<?= site_url('/') ?>#tentang-kami" class="py-2 hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Tentang Kami</a>
-                <a href="<?= site_url('/') ?>#kontak" class="py-2 hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Kontak</a>
+            <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-semibold text-[#FFC21A]/90 dark:text-white/80">
+                <a href="<?= site_url('/') ?>" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Beranda</a>
+                <a href="<?= site_url('menu') ?>" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Menu</a>
+                <a href="<?= site_url('/') ?>#tentang-kami" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Tentang Kami</a>
+                <a href="<?= site_url('/') ?>#kontak" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Kontak</a>
             </nav>
 
             <div class="flex items-center gap-2.5">
+                <button type="button"
+                        id="theme-toggle"
+                        aria-label="Aktifkan mode gelap"
+                        title="Aktifkan mode gelap"
+                        class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/20 bg-[#2B150A] text-white hover:border-[#FFC21A] transition-colors focus-visible:outline-2 focus-visible:outline-[#FFC21A]">
+                    <svg data-icon="moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+                    </svg>
+                    <svg data-icon="sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+                    </svg>
+                </button>
                 <a href="<?= site_url('keranjang') ?>"
                    class="inline-flex items-center justify-center min-h-[44px] w-12 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 text-[#3B1B0B] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-white"
                    aria-label="Keranjang belanja">
@@ -97,29 +119,29 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
         <?= $this->renderSection('content') ?>
     </main>
 
-    <footer id="kontak" class="bg-[#3B1B0B] text-white border-t border-[#46210B]">
+    <footer id="kontak" class="bg-[#3B1B0B] dark:bg-[#2B150A] text-white border-t border-[#46210B] dark:border-t dark:border-white/12 print:hidden">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid gap-8 md:grid-cols-3">
             <div>
-                <p class="font-bold text-lg text-[#FFC21A]"><?= esc($toko['nama_toko']) ?></p>
-                <p class="mt-2 text-sm text-white/80 leading-relaxed"><?= esc($toko['alamat']) ?></p>
-                <p class="mt-1 text-sm text-white/80">Jam Buka: <?= esc($toko['jam_buka']) ?></p>
+                <p class="font-bold text-lg text-[#FFC21A] dark:text-white"><?= esc($toko['nama_toko']) ?></p>
+                <p class="mt-2 text-sm text-white/80 dark:text-white/70 leading-relaxed"><?= esc($toko['alamat']) ?></p>
+                <p class="mt-1 text-sm text-white/80 dark:text-white/70">Jam Buka: <?= esc($toko['jam_buka']) ?></p>
             </div>
             <div>
-                <p class="font-semibold text-base text-[#FFC21A]">Pesan Antar &amp; Bantuan</p>
-                <p class="mt-2 text-sm text-white/80">WhatsApp Outlet: +62-888-488-94-23</p>
+                <p class="font-semibold text-base text-[#FFC21A] dark:text-white">Pesan Antar &amp; Bantuan</p>
+                <p class="mt-2 text-sm text-white/80 dark:text-white/70">WhatsApp Outlet: +62-888-488-94-23</p>
                 <a href="https://wa.me/<?= esc($toko['no_wa']) ?>"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="inline-flex items-center min-h-[44px] mt-2 px-4 py-2 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 text-[#3B1B0B] text-sm font-bold transition-colors">
+                   class="inline-flex items-center min-h-[44px] mt-2 px-4 py-2 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 text-[#1E0E06] text-sm font-bold transition-colors">
                     Chat WhatsApp Outlet
                 </a>
             </div>
             <div>
-                <p class="font-semibold text-base text-[#FFC21A]">Platform Lainnya</p>
-                <p class="mt-2 text-sm text-white/80 leading-relaxed"><?= esc($toko['info_aplikasi']) ?></p>
+                <p class="font-semibold text-base text-[#FFC21A] dark:text-white">Platform Lainnya</p>
+                <p class="mt-2 text-sm text-white/80 dark:text-white/70 leading-relaxed"><?= esc($toko['info_aplikasi']) ?></p>
             </div>
         </div>
-        <div class="border-t border-white/10 py-4 px-4 sm:px-6 text-center text-xs text-white/70">
+        <div class="dark:bg-[#1E0E06] border-t border-white/10 dark:border-t dark:border-white/12 py-4 px-4 sm:px-6 text-center text-xs text-white/70">
             &copy; <?= date('Y') ?> <?= esc($toko['nama_toko']) ?>. Semua pesanan dibayar via QRIS dan diproses di outlet.
         </div>
     </footer>

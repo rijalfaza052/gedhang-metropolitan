@@ -26,14 +26,9 @@
                     <span>Pisang Nugget &amp; Pisang Lumpia &middot; <?= $statusToko['buka'] ? 'Buka ' . esc($pengaturan['jam_buka']) : 'Tutup (Buka ' . esc($pengaturan['jam_buka']) . ')' ?></span>
                 </div>
 
-                <div class="relative inline-block">
-                    <h1 class="ts-title text-[#FFF1D6] leading-[0.98]" style="font-size: clamp(2.35rem, 5vw, 3.85rem);">
-                        <?= nl2br(esc($pengaturan['hero_judul'] ?? 'Gedhang Metropolitan')) ?>
-                    </h1>
-                    <svg aria-hidden="true" class="hidden sm:block absolute -top-2 -right-8 w-7 h-7 text-[#FFC21A]" viewBox="0 0 32 32" fill="none">
-                        <path d="M6 12L14 5M11 18L24 14M12 24L22 25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-                    </svg>
-                </div>
+                <h1 class="ts-title text-[#FFF1D6] leading-[0.98]" style="font-size: clamp(2.35rem, 5vw, 3.85rem);">
+                    <?= nl2br(esc($pengaturan['hero_judul'] ?? 'Gedhang Metropolitan')) ?>
+                </h1>
 
                 <p class="text-xl sm:text-2xl italic font-semibold text-[#FFF1D6] tracking-tight">
                     <?= esc($pengaturan['hero_tagline'] ?? 'Renyah di Luar, 30 Rasa Glaze!') ?>
@@ -69,8 +64,8 @@
             </div>
         </div>
 
-        <!-- Strip Info 4 Kolom di Bawah Hero -->
-        <div class="mt-10 pt-6 border-t border-[#E8C79B]/20 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm text-[#FFF1D6]">
+        <!-- Strip Info 4 Kolom di Kolom Kiri/Bawah dengan Backdrop Kontras -->
+        <div class="mt-10 pt-5 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-[#1E0E06]/90 via-[#1E0E06]/75 to-[#1E0E06]/40 border border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-white lg:max-w-3xl">
             <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
                 <span>Pisang Nugget &amp; Lumpia</span>
@@ -84,7 +79,7 @@
                 <span>Pembayaran QRIS Instan</span>
             </div>
             <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#881313] ring-1 ring-white/40 shrink-0"></span>
                 <span>Buka <?= esc($pengaturan['jam_buka']) ?></span>
             </div>
         </div>

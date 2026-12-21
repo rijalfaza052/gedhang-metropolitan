@@ -12,11 +12,11 @@
                     Satu box berisi satu varian rasa. Pilih jenis olahan dulu, lalu pilih Box M atau Box L pada rasa yang diinginkan.
                 </p>
             </div>
-            <div class="inline-flex flex-wrap items-center gap-2 sm:gap-3 px-4 py-2.5 rounded-2xl bg-[#FFF9EC] border border-[#3B1B0B]/15 text-xs sm:text-sm text-[#3B1B0B] self-start sm:self-end">
-                <span class="font-bold text-[#881313]">Isi Box:</span>
-                <span class="font-semibold tabular-nums">Box M = 20 biji</span>
-                <span class="text-[#6B3F1D]" aria-hidden="true">|</span>
-                <span class="font-semibold tabular-nums">Box L = 30 biji</span>
+            <div class="inline-flex flex-wrap items-center gap-2 sm:gap-3 px-4 py-2.5 rounded-2xl bg-[#FFF9EC] dark:bg-[#2B150A] border border-[#3B1B0B]/15 dark:border-white/12 text-xs sm:text-sm text-[#3B1B0B] dark:text-white self-start sm:self-end">
+                <span class="font-bold text-[#881313] dark:!text-white">Isi Box:</span>
+                <span class="font-semibold tabular-nums dark:text-white">Box M = 20 biji</span>
+                <span class="text-[#6B3F1D] dark:text-white/70" aria-hidden="true">|</span>
+                <span class="font-semibold tabular-nums dark:text-white">Box L = 30 biji</span>
             </div>
         </div>
 
@@ -31,14 +31,14 @@
                 <div class="grid gap-3 sm:grid-cols-2 max-w-2xl">
                     <?php foreach ($daftarProduk as $produk): ?>
                         <?php $checked = ($produkTerpilih === $produk['id']); ?>
-                        <label class="flex items-center gap-3 p-3 rounded-2xl border-2 transition-colors min-h-[56px] <?= $checked ? 'border-[#881313] bg-[#FFC21A]' : 'border-[#E8D7B6] bg-white hover:border-[#6B3F1D]' ?>"
+                        <label class="flex items-center gap-3 p-3 rounded-2xl border-2 transition-colors min-h-[56px] <?= $checked ? 'border-[#881313] bg-[#FFC21A] dark:border-[#FFC21A] dark:bg-[#FFC21A]' : 'border-[#E8D7B6] bg-white dark:border-white/12 dark:bg-[#2B150A] hover:border-[#6B3F1D]' ?>"
                                data-produk-card>
                             <input type="radio"
                                    name="pilihan_produk"
                                    value="<?= esc((string) $produk['id']) ?>"
                                    data-produk-nama="<?= esc($produk['nama']) ?>"
                                    <?= $checked ? 'checked' : '' ?>
-                                   class="w-5 h-5 accent-[#881313]">
+                                   class="w-5 h-5 accent-[#881313] dark:accent-[#FFC21A] bg-transparent">
                             <img src="<?= base_url($produk['foto_url']) ?>"
                                  alt="<?= esc($produk['nama']) ?>"
                                  width="56"
@@ -69,7 +69,7 @@
             <button type="button"
                     data-filter-kelompok="<?= esc($kelompok) ?>"
                     aria-pressed="false"
-                    class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-white border border-[#E8D7B6] text-[#5C2E11] hover:bg-[#FFF9EC]">
+                    class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold bg-white border border-[#E8D7B6] text-[#5C2E11] hover:bg-[#FFF9EC] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B]">
                 <?= esc($kelompok) ?> (<?= count($items) ?>)
             </button>
         <?php endforeach; ?>
@@ -96,14 +96,14 @@
                             data-scroll-target="<?= esc($stripId) ?>"
                             data-scroll-dir="prev"
                             aria-label="Geser kelompok <?= esc($kelompok) ?> ke kiri"
-                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] font-bold">
+                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold">
                         &larr;
                     </button>
                     <button type="button"
                             data-scroll-target="<?= esc($stripId) ?>"
                             data-scroll-dir="next"
                             aria-label="Geser kelompok <?= esc($kelompok) ?> ke kanan"
-                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] font-bold">
+                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold">
                         &rarr;
                     </button>
                 </div>
@@ -166,11 +166,11 @@
                                 <div class="space-y-2 pt-1">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-xs font-medium text-[#6B3F1D]">Jumlah:</span>
-                                        <div class="inline-flex items-center border-2 border-[#E8D7B6] rounded-xl overflow-hidden">
+                                        <div class="inline-flex items-center border-2 border-[#E8D7B6] dark:border dark:border-white/12 dark:bg-[#2B150A] dark:text-white rounded-xl overflow-hidden">
                                             <button type="button"
                                                     data-qty-btn="-1"
                                                     aria-label="Kurangi jumlah <?= esc($item['nama']) ?>"
-                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
+                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
                                                 -
                                             </button>
                                             <input type="number"
@@ -180,11 +180,11 @@
                                                    max="50"
                                                    readonly
                                                    aria-label="Jumlah <?= esc($item['nama']) ?>"
-                                                   class="w-10 text-center text-sm font-bold text-[#3B1B0B] tabular-nums bg-white focus:outline-none">
+                                                   class="w-10 text-center text-sm font-bold text-[#3B1B0B] tabular-nums bg-transparent dark:!bg-transparent dark:text-white border-0 shadow-none outline-none focus:outline-none">
                                             <button type="button"
                                                     data-qty-btn="1"
                                                     aria-label="Tambah jumlah <?= esc($item['nama']) ?>"
-                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
+                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
                                                 +
                                             </button>
                                         </div>
@@ -195,7 +195,7 @@
                                            maxlength="150"
                                            placeholder="Catatan rasa/topping (opsional)"
                                            aria-label="Catatan untuk <?= esc($item['nama']) ?>"
-                                           class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-xs text-[#3B1B0B] placeholder:text-[#6B3F1D]/70 focus:outline-2 focus:outline-[#881313]">
+                                           class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-xs text-[#3B1B0B] placeholder:text-[#6B3F1D]/70 dark:bg-[#1E0E06] dark:border-white/12 dark:text-white dark:placeholder:text-white/70 focus:outline-2 focus:outline-[#881313] dark:focus:outline-[#FFC21A]">
 
                                     <p data-form-error class="hidden text-xs font-semibold text-[#881313]"></p>
 

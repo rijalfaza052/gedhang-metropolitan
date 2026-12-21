@@ -59,7 +59,11 @@ class PesananAdmin extends BaseController
                 $hp = '62' . substr($hp, 1);
             }
             if (strlen($hp) >= 9) {
-                $pesanPembeli = "Halo Kak {$pesanan['nama_pemesan']}, pesanan Gedhang Metropolitan ({$pesanan['kode']}) sudah *SELESAI / SIAP*! Terima kasih sudah memesan.";
+                if (($pesanan['cara_ambil'] ?? 'ambil') === 'gosend') {
+                    $pesanPembeli = "Halo Kak {$pesanan['nama_pemesan']}, pesanan Gedhang Metropolitan ({$pesanan['kode']}) sudah SELESAI / SIAP! Kami sudah pesan gosend yaa! Dan nomor yang bisa dihubungi pengantar nomor dari kakak! Terima kasih sudah memesan. 🙏";
+                } else {
+                    $pesanPembeli = "Halo Kak {$pesanan['nama_pemesan']}, pesanan Gedhang Metropolitan ({$pesanan['kode']}) sudah SELESAI / SIAP! Segera ambil di outlet yaa! Terima kasih sudah memesan. 🙏";
+                }
                 $urlWaPembeli = 'https://wa.me/' . $hp . '?text=' . rawurlencode($pesanPembeli);
             }
         }

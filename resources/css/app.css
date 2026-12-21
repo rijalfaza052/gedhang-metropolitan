@@ -2,6 +2,117 @@
 @source "../../app/Views";
 @source "../../public/assets/js";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+    --gm-bg: #1E0E06;
+    --gm-surface: #2B150A;
+    --gm-text: #FFFFFF;
+    --gm-text-muted: rgba(255, 255, 255, 0.72);
+    --gm-border: rgba(255, 255, 255, 0.12);
+}
+
+.dark body {
+    background-color: var(--gm-bg);
+    color: var(--gm-text);
+}
+
+.dark section.bg-\[\#FFF9EC\],
+.dark section.bg-\[\#FFF4C4\],
+.dark div.bg-\[\#FFF9EC\]\/95,
+.dark div.bg-\[\#FFF4C4\],
+.dark div.bg-\[\#FFF9EC\],
+.dark dl.bg-\[\#FFF9EC\] {
+    background-color: #1E0E06;
+    color: #FFFFFF;
+}
+
+.dark article.bg-white,
+.dark a.bg-white,
+.dark div.bg-white,
+.dark label.bg-white {
+    background-color: #2B150A;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+
+.dark .text-\[\#3B1B0B\],
+.dark .text-\[\#5C2E11\] {
+    color: #FFFFFF;
+}
+
+.dark .text-\[\#3B1B0B\]\/70,
+.dark .text-\[\#6B3F1D\] {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.dark .text-\[\#881313\] {
+    color: #FFC21A;
+}
+
+.dark .bg-\[\#FFC21A\],
+.dark .bg-\[\#FFC21A\]\/90 {
+    color: #1E0E06;
+}
+
+.dark .bg-\[\#881313\] {
+    color: #FFFFFF;
+}
+
+.dark section.bg-gradient-to-b.from-\[\#46210B\] {
+    background: #1E0E06;
+}
+
+.dark img[src*="hero-gedhang-box.jpeg"] {
+    filter: brightness(0.76) contrast(1.06);
+}
+
+/* Custom scrollbar - Dark Mode Espresso Cocoa */
+.dark ::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+.dark ::-webkit-scrollbar-track {
+    background: #2B150A;
+    border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+    background: rgba(255, 194, 26, 0.55);
+    border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #FFC21A;
+}
+
+/* Firefox */
+.dark * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 194, 26, 0.55) #2B150A;
+}
+
+@media print {
+    body,
+    .dark body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+    }
+
+    .dark * {
+        background-color: transparent !important;
+        color: #111827 !important;
+        border-color: #D1D5DB !important;
+    }
+}
+
+.dark input.bg-\[\#FFF9EC\],
+.dark textarea.bg-\[\#FFF9EC\],
+.dark input.bg-white:not([name="jumlah"]),
+.dark textarea.bg-white {
+    background-color: #1E0E06;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+
 @layer base {
     html {
         scroll-behavior: auto;

@@ -68,7 +68,7 @@
             </div>
 
             <?php if ($pesanan['cara_ambil'] === 'gosend'): ?>
-                <p class="text-xs text-[#6B3F1D] bg-[#FFF9EC] border border-[#E8D7B6] rounded-xl p-3">
+                <p class="text-xs text-[#6B3F1D] dark:text-white/70 bg-[#FFF9EC] dark:bg-[#1E0E06] border border-[#E8D7B6] dark:border-white/12 rounded-xl p-3">
                     Catatan: Total di atas adalah harga produk. Ongkos kirim GoSend dikoordinasikan terpisah melalui WhatsApp outlet.
                 </p>
             <?php endif; ?>
@@ -83,6 +83,13 @@
                             class="shrink-0 min-h-[40px] px-4 py-2 rounded-full bg-[#3B1B0B] text-[#FFF1D6] text-xs font-bold">
                         Cek Ulang Status
                     </button>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($sudahLunas): ?>
+                <div class="rounded-xl border border-[#FFC21A]/50 bg-[#FFF9EC] dark:bg-[#1E0E06] p-4 text-xs sm:text-sm text-[#3B1B0B] dark:text-white print:hidden">
+                    <p class="font-bold text-[#881313] dark:text-[#FFC21A]">Langkah Terakhir (Wajib):</p>
+                    <p class="mt-1">Klik tombol <strong>Kirim ke WhatsApp Outlet</strong> di bawah agar pesananmu langsung diproses oleh admin.</p>
                 </div>
             <?php endif; ?>
 
@@ -103,21 +110,36 @@
             </div>
 
             <?php if ($sudahLunas): ?>
-                <p id="info-auto-wa" class="text-xs text-center text-[#6B3F1D] print:hidden">
-                    Pembayaran LUNAS. Mengarahkan ke WhatsApp admin dalam 2 detik...
+                <p id="info-auto-wa" class="text-xs text-center text-[#6B3F1D] dark:text-white/70 print:hidden">
+                    Pembayaran LUNAS. Mengarahkan ke WhatsApp admin dalam <span id="hitung-mundur-wa" class="font-bold">2</span> detik...
                 </p>
                 <script>
                     document.addEventListener('DOMContentLoaded', () => {
                         const key = 'gm_auto_wa_' + <?= json_encode($pesanan['kode']) ?>;
                         const btnWa = document.getElementById('btn-wa-admin');
+                        const infoEl = document.getElementById('info-auto-wa');
+                        if (!btnWa || !btnWa.href) return;
+
                         try {
-                            if (sessionStorage.getItem(key)) return;
+                            if (sessionStorage.getItem(key)) {
+                                if (infoEl) infoEl.textContent = 'Klik tombol di atas untuk mengirim rincian pesanan ke WhatsApp admin.';
+                                return;
+                            }
                             sessionStorage.setItem(key, '1');
                         } catch (e) {}
 
-                        setTimeout(() => {
-                            if (btnWa) window.open(btnWa.href, '_blank', 'noopener,noreferrer');
-                        }, 2000);
+                        let sisa = 2;
+                        const timer = setInterval(() => {
+                            sisa -= 1;
+                            if (sisa > 0) {
+                                const angkaEl = document.getElementById('hitung-mundur-wa');
+                                if (angkaEl) angkaEl.textContent = String(sisa);
+                            } else {
+                                clearInterval(timer);
+                                if (infoEl) infoEl.textContent = 'Membuka WhatsApp...';
+                                window.location.href = btnWa.href;
+                            }
+                        }, 1000);
                     });
                 </script>
             <?php endif; ?>

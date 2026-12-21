@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
     initMobileNav();
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,6 +18,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+function initThemeToggle() {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    const iconMoon = btn.querySelector('[data-icon="moon"]');
+    const iconSun = btn.querySelector('[data-icon="sun"]');
+
+    const syncState = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        const label = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        if (iconMoon) iconMoon.classList.toggle('hidden', isDark);
+        if (iconSun) iconSun.classList.toggle('hidden', !isDark);
+    };
+
+    syncState();
+    btn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+            localStorage.setItem('gm_theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+        syncState();
+    });
+}
 
 function initMobileNav() {
     const toggle = document.getElementById('mobile-nav-toggle');

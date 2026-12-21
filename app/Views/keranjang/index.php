@@ -65,24 +65,24 @@
                             </p>
 
                             <div class="flex items-center gap-2">
-                                <form action="<?= site_url('keranjang/ubah') ?>" method="post" class="inline-flex items-center border-2 border-[#E8D7B6] rounded-xl overflow-hidden">
+                                <form action="<?= site_url('keranjang/ubah') ?>" method="post" class="inline-flex items-center border-2 border-[#E8D7B6] dark:border-white/12 dark:bg-[#1E0E06] rounded-xl overflow-hidden">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="key" value="<?= esc($item['key']) ?>">
                                     <button type="submit"
                                             name="jumlah"
                                             value="<?= max(0, (int) $item['jumlah'] - 1) ?>"
                                             aria-label="Kurangi jumlah <?= esc($item['menu']) ?>"
-                                            class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
+                                            class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B] dark:bg-[#1E0E06] dark:text-white dark:hover:bg-[#3B1B0B]">
                                         -
                                     </button>
-                                    <span class="w-10 text-center text-sm font-bold text-[#3B1B0B] tabular-nums bg-white">
+                                    <span class="w-10 h-11 inline-flex items-center justify-center text-sm font-bold text-[#3B1B0B] tabular-nums bg-white dark:bg-[#1E0E06] dark:text-white">
                                         <?= (int) $item['jumlah'] ?>
                                     </span>
                                     <button type="submit"
                                             name="jumlah"
                                             value="<?= min(50, (int) $item['jumlah'] + 1) ?>"
                                             aria-label="Tambah jumlah <?= esc($item['menu']) ?>"
-                                            class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B]">
+                                            class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B] dark:bg-[#1E0E06] dark:text-white dark:hover:bg-[#3B1B0B]">
                                         +
                                     </button>
                                 </form>
@@ -151,12 +151,12 @@
                         <fieldset class="space-y-2">
                             <legend class="text-sm font-semibold text-[#3B1B0B]">Metode Pengambilan <span class="text-[#881313]">*</span></legend>
                             <div class="grid grid-cols-2 gap-2.5">
-                                <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] cursor-pointer">
-                                    <input type="radio" name="metode_pengambilan" value="ambil" checked class="accent-[#881313]">
+                                <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] dark:bg-[#2B150A] dark:border-[#FFC21A] dark:text-white cursor-pointer">
+                                    <input type="radio" name="metode_pengambilan" value="ambil" checked class="accent-[#881313] dark:accent-[#FFC21A]">
                                     <span>Ambil Sendiri</span>
                                 </label>
-                                <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] cursor-pointer">
-                                    <input type="radio" name="metode_pengambilan" value="gosend" class="accent-[#881313]">
+                                <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] dark:bg-[#1E0E06] dark:border-white/12 dark:text-white/70 cursor-pointer">
+                                    <input type="radio" name="metode_pengambilan" value="gosend" class="accent-[#881313] dark:accent-[#FFC21A]">
                                     <span>Diantar GoSend</span>
                                 </label>
                             </div>

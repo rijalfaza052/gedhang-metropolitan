@@ -48,6 +48,9 @@ function initKelompokTabs() {
             btn.classList.toggle('text-[#5C2E11]', !aktif);
             btn.classList.toggle('border', !aktif);
             btn.classList.toggle('border-[#E8D7B6]', !aktif);
+            btn.classList.toggle('dark:bg-[#2B150A]', !aktif);
+            btn.classList.toggle('dark:border-white/12', !aktif);
+            btn.classList.toggle('dark:text-white', !aktif);
         });
 
         sections.forEach((sec) => {
