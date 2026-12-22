@@ -102,14 +102,14 @@
                         data-scroll-target="favorit-strip"
                         data-scroll-dir="prev"
                         aria-label="Geser menu favorit ke kiri"
-                        class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#3B1B0B]/10 bg-white text-[#3B1B0B] font-bold hover:border-[#FFC21A] transition-colors">
+                        class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#3B1B0B]/10 bg-white text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold hover:border-[#FFC21A] transition-colors">
                     &larr;
                 </button>
                 <button type="button"
                         data-scroll-target="favorit-strip"
                         data-scroll-dir="next"
                         aria-label="Geser menu favorit ke kanan"
-                        class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#3B1B0B]/10 bg-white text-[#3B1B0B] font-bold hover:border-[#FFC21A] transition-colors">
+                        class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#3B1B0B]/10 bg-white text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold hover:border-[#FFC21A] transition-colors">
                     &rarr;
                 </button>
             </div>
