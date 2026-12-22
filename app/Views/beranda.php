@@ -2,9 +2,9 @@
 
 <?= $this->section('content') ?>
 <!-- Bagian 1: Hero Dark Cocoa dengan 3D Nugget Box Asli -->
-<section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] min-h-screen flex items-center">
-    <!-- Background 3D Box Photo di Sisi Kanan pada Desktop (Fade Transparan Tanpa Garis Sambungan) -->
-    <div class="hidden lg:block absolute inset-y-0 right-0 w-[72%] pointer-events-none"
+<section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center">
+    <!-- Background 3D Box Photo di Sisi Kanan pada Desktop/Tablet (Fade Transparan Tanpa Garis Sambungan) -->
+    <div class="hidden md:block absolute inset-y-0 right-0 w-[72%] pointer-events-none"
          style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%); mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%);">
         <div class="w-full h-full"
              style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%);">
@@ -17,10 +17,10 @@
         </div>
     </div>
 
-    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16 w-full">
-        <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 md:py-16 lg:py-20 w-full">
+        <div class="grid gap-8 md:grid-cols-12 md:items-center">
             <!-- Kiri: Tipografi, Status, & CTA -->
-            <div class="lg:col-span-6 space-y-4">
+            <div class="md:col-span-6 space-y-4">
                 <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FFC21A]">
                     <span class="w-2 h-2 rounded-full <?= $statusToko['buka'] ? 'bg-[#FFC21A]' : 'bg-[#FCA5A5]' ?>"></span>
                     <span>Pisang Nugget &amp; Pisang Lumpia &middot; <?= $statusToko['buka'] ? 'Buka ' . esc($pengaturan['jam_buka']) : 'Tutup (Buka ' . esc($pengaturan['jam_buka']) . ')' ?></span>
@@ -51,8 +51,8 @@
                 </div>
             </div>
 
-            <!-- Kanan (Mobile/Tablet): Foto 3D Box Utuh -->
-            <div class="lg:hidden">
+            <!-- Kanan (Mobile < 768px): Foto 3D Box Utuh -->
+            <div class="md:hidden">
                 <a href="<?= site_url('menu') ?>" data-animate="hover" class="block rounded-3xl overflow-hidden border border-[#E8C79B]/25 shadow-xl">
                     <img src="<?= base_url('assets/images/hero-gedhang-box.jpeg') ?>"
                          alt="Kotak Pisang Nugget 3D Gedhang Metropolitan"
@@ -65,7 +65,7 @@
         </div>
 
         <!-- Strip Info 4 Kolom di Kolom Kiri/Bawah dengan Backdrop Kontras -->
-        <div class="mt-10 pt-5 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-[#1E0E06]/90 via-[#1E0E06]/75 to-[#1E0E06]/40 border border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-white lg:max-w-3xl">
+        <div class="mt-10 pt-5 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-[#1E0E06]/90 via-[#1E0E06]/75 to-[#1E0E06]/40 border border-white/12 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs sm:text-sm text-white md:max-w-3xl">
             <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
                 <span>Pisang Nugget &amp; Lumpia</span>
