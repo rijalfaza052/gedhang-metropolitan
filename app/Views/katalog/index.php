@@ -175,8 +175,8 @@
                                             </button>
                                             <input type="number"
                                                    name="jumlah"
-                                                   value="1"
-                                                   min="1"
+                                                   value="0"
+                                                   min="0"
                                                    max="50"
                                                    readonly
                                                    aria-label="Jumlah <?= esc($item['nama']) ?>"

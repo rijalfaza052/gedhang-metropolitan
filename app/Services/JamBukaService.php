@@ -24,7 +24,8 @@ class JamBukaService
             'waktu_wib'       => $sekarang->format('H:i:s') . ' WIB',
             'jam_operasional' => self::JAM_BUKA . '-' . self::JAM_TUTUP . ' WIB',
         ];
-    }
+
+        }
 
     /**
      * Cek apakah outlet dalam 10 menit sebelum buka atau 10 menit sebelum tutup (WIB).

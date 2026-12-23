@@ -99,11 +99,20 @@ class MenuAdmin extends BaseController
             return redirect()->to(site_url('admin/menu'))->with('error', 'Menu tidak ditemukan.');
         }
 
+        $kelompok = trim((string) $this->request->getPost('kelompok'));
+        $nama     = trim((string) $this->request->getPost('nama'));
         $hargaM   = max(1000, (int) $this->request->getPost('harga_m'));
         $hargaL   = max(1000, (int) $this->request->getPost('harga_l'));
         $tersedia = $this->request->getPost('tersedia') === '1' ? 'true' : 'false';
 
+        // Validasi kelompok dan nama
+        if (! in_array($kelompok, MenuModel::KELOMPOK_URUTAN, true) || $nama === '') {
+            return redirect()->to(site_url('admin/menu'))->with('error', 'Kelompok dan nama varian wajib diisi.');
+        }
+
         $dataUpdate = [
+            'kelompok' => $kelompok,
+            'nama'     => $nama,
             'harga_m'  => $hargaM,
             'harga_l'  => $hargaL,
             'tersedia' => $tersedia,
@@ -129,7 +138,46 @@ class MenuAdmin extends BaseController
         cache()->delete('gm_beranda_data');
         cache()->delete('gm_katalog_data');
 
-        return redirect()->to(site_url('admin/menu'))->with('sukses', 'Menu ' . $menu['nama'] . ' diperbarui.');
+        return redirect()->to(site_url('admin/menu'))->with('sukses', 'Menu ' . $nama . ' diperbarui.');
+    }
+
+    public function hapus(int $id): RedirectResponse
+    {
+        $menuModel = new MenuModel();
+        $menu      = $menuModel->find($id);
+
+        if (! $menu) {
+            return redirect()->to(site_url('admin/menu'))->with('error', 'Menu tidak ditemukan.');
+        }
+
+        $namaMenu = $menu['nama'];
+
+        try {
+            // Hapus foto menu jika ada di folder uploads/menu/
+            $fotoUrl = (string) ($menu['foto_url'] ?? '');
+            if ($fotoUrl !== '' && str_starts_with($fotoUrl, self::FOLDER_UPLOAD . '/') && is_file(FCPATH . $fotoUrl)) {
+                @unlink(FCPATH . $fotoUrl);
+            }
+
+            // Hapus menu dari database
+            $menuModel->delete($id);
+
+            // Invalidate cache
+            cache()->delete('gm_beranda_data');
+            cache()->delete('gm_katalog_data');
+
+            return redirect()->to(site_url('admin/menu'))->with('sukses', 'Menu ' . $namaMenu . ' berhasil dihapus.');
+        } catch (\Exception $e) {
+            // Handle foreign key constraint atau error lainnya
+            $pesan = 'Gagal menghapus menu. ';
+            if (str_contains($e->getMessage(), 'foreign key')) {
+                $pesan .= 'Menu masih terhubung dengan data transaksi atau keranjang.';
+            } else {
+                $pesan .= 'Silakan coba lagi.';
+            }
+
+            return redirect()->to(site_url('admin/menu'))->with('error', $pesan);
+        }
     }
 
     private function prosesUploadFoto(UploadedFile $file): array

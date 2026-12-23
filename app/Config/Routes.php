@@ -32,6 +32,7 @@ $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->post('produk/(:num)', 'Admin\MenuAdmin::simpanProduk/$1');
     $routes->post('menu/tambah', 'Admin\MenuAdmin::tambah');
     $routes->post('menu/(:num)', 'Admin\MenuAdmin::simpan/$1');
+    $routes->post('menu/hapus/(:num)', 'Admin\MenuAdmin::hapus/$1');
     $routes->get('pengaturan', 'Admin\PengaturanAdmin::index');
     $routes->post('pengaturan', 'Admin\PengaturanAdmin::simpan');
 });
