@@ -100,19 +100,130 @@ function initMenuCardForms() {
             });
         });
 
-        form.addEventListener('submit', (event) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
             const ukuranTerpilih = form.querySelector('input[name="ukuran"]:checked');
             const produkTerisi = produkInput && produkInput.value.trim() !== '';
 
             if (!produkTerisi || !ukuranTerpilih) {
-                event.preventDefault();
                 if (errorEl) {
                     errorEl.textContent = !produkTerisi
                         ? 'Pilih Pisang Nugget atau Pisang Lumpia terlebih dahulu di bagian atas.'
                         : 'Pilih ukuran box (M atau L) sebelum menambah ke keranjang.';
                     errorEl.classList.remove('hidden');
                 }
+                return;
+            }
+
+            if (errorEl) errorEl.classList.add('hidden');
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn && submitBtn.disabled) return;
+
+            const teksAsli = submitBtn ? submitBtn.textContent : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Menambahkan...';
+            }
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
+                });
+
+                const data = await response.json();
+
+                if (data.csrf_token && data.csrf_hash) {
+                    document.querySelectorAll(`input[name="${data.csrf_token}"]`).forEach((el) => {
+                        el.value = data.csrf_hash;
+                    });
+                }
+
+                if (!response.ok || !data.ok) {
+                    if (errorEl) {
+                        errorEl.textContent = data.pesan || 'Gagal menambahkan menu ke keranjang.';
+                        errorEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                const badge = document.getElementById('navbar-cart-count');
+                if (badge && typeof data.total_item !== 'undefined') {
+                    badge.textContent = String(data.total_item);
+                    badge.classList.toggle('hidden', Number(data.total_item) <= 0);
+                }
+
+                const produkRadio = document.querySelector('input[name="pilihan_produk"]:checked');
+                const namaProduk = produkRadio ? (produkRadio.getAttribute('data-produk-nama') || '') : '';
+                const namaMenu = form.querySelector('h3')?.textContent?.trim() || '';
+                const jumlah = Number(qtyInput?.value || 1);
+                const hargaSatuan = Number(ukuranTerpilih.getAttribute('data-harga') || 0);
+                const subtotal = jumlah * hargaSatuan;
+
+                tampilkanModalKeranjang({
+                    ringkasan: `${jumlah}x ${namaProduk} ${namaMenu} (Box ${ukuranTerpilih.value})`.trim(),
+                    subtotal: 'Rp' + subtotal.toLocaleString('id-ID'),
+                    totalItem: `Total di keranjang: ${data.total_item} box`,
+                });
+            } catch (err) {
+                if (errorEl) {
+                    errorEl.textContent = 'Koneksi terganggu. Silakan coba lagi.';
+                    errorEl.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = teksAsli;
+                }
             }
         });
     });
+}
+
+function tampilkanModalKeranjang(info) {
+    const modal = document.getElementById('modal-keranjang');
+    const panel = document.getElementById('modal-keranjang-panel');
+    const ceklis = document.getElementById('modal-keranjang-ceklis');
+    const ringkasanEl = document.getElementById('modal-keranjang-ringkasan');
+    const subtotalEl = document.getElementById('modal-keranjang-subtotal');
+    const totalItemEl = document.getElementById('modal-keranjang-total-item');
+
+    if (!modal || !panel || !ceklis) return;
+
+    if (ringkasanEl) ringkasanEl.textContent = info.ringkasan || '';
+    if (subtotalEl) subtotalEl.textContent = info.subtotal || '';
+    if (totalItemEl) totalItemEl.textContent = info.totalItem || '';
+
+    const tutupModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.removeEventListener('keydown', onEsc);
+    };
+
+    const onEsc = (e) => {
+        if (e.key === 'Escape') tutupModal();
+    };
+
+    if (!modal.dataset.bound) {
+        modal.querySelectorAll('[data-modal-tutup]').forEach((el) => {
+            el.addEventListener('click', tutupModal);
+        });
+        modal.dataset.bound = '1';
+    }
+
+    panel.classList.remove('gm-modal-pop');
+    ceklis.classList.remove('gm-check-spin');
+    void panel.offsetWidth;
+    panel.classList.add('gm-modal-pop');
+    ceklis.classList.add('gm-check-spin');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.addEventListener('keydown', onEsc);
 }

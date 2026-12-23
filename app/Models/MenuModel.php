@@ -13,7 +13,7 @@ class MenuModel extends Model
     protected $table         = 'menu';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
-    protected $allowedFields = ['kelompok', 'nama', 'harga_m', 'harga_l', 'tersedia'];
+    protected $allowedFields = ['kelompok', 'nama', 'harga_m', 'harga_l', 'tersedia', 'foto_url'];
 
     protected array $casts = [
         'id'      => 'int',
@@ -38,8 +38,12 @@ class MenuModel extends Model
 
         return $hasil;
     }
-        public function resolusiFoto(array $menu): array
+    public function resolusiFoto(array $menu): array
     {
+        if (! empty($menu['foto_url']) && is_file(FCPATH . $menu['foto_url'])) {
+            return ['path' => (string) $menu['foto_url'], 'fallback' => false];
+        }
+
         $slug      = strtolower((string) preg_replace('/\s+/', '-', trim($menu['nama'])));
         $fileMenu  = "assets/images/menu/{$slug}.jpeg";
         $fileDasar = 'assets/images/menu/' . strtolower($menu['kelompok']) . '.jpeg';

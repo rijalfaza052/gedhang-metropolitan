@@ -104,6 +104,43 @@
     }
 }
 
+@keyframes gm-modal-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes gm-check-spin {
+    0% {
+        opacity: 0;
+        transform: scale(0.6) rotate(0deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(360deg);
+    }
+}
+
+.gm-modal-pop {
+    animation: gm-modal-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gm-check-spin {
+    animation: gm-check-spin 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gm-modal-pop,
+    .gm-check-spin {
+        animation: none;
+    }
+}
+
 .dark input.bg-\[\#FFF9EC\],
 .dark textarea.bg-\[\#FFF9EC\],
 .dark input.bg-white:not([name="jumlah"]),

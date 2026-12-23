@@ -36,7 +36,7 @@ class Keranjang extends BaseController
         return view('keranjang/index', $data);
     }
 
-    public function tambah(): RedirectResponse
+    public function tambah(): RedirectResponse|ResponseInterface
     {
         $produkId = (int) $this->request->getPost('produk_id');
         $menuId   = (int) $this->request->getPost('menu_id');
@@ -45,6 +45,22 @@ class Keranjang extends BaseController
         $catatan  = (string) $this->request->getPost('catatan');
 
         $hasil = $this->cartService->tambah($produkId, $menuId, $ukuran, $jumlah, $catatan);
+        $isAjax = $this->request->isAJAX()
+            || str_contains($this->request->getHeaderLine('Accept'), 'application/json');
+
+        if ($isAjax) {
+            $ringkasan = $this->cartService->ringkasan();
+
+            return $this->response
+                ->setStatusCode($hasil['ok'] ? 200 : 422)
+                ->setJSON([
+                    'ok'         => $hasil['ok'],
+                    'pesan'      => $hasil['pesan'],
+                    'total_item' => $ringkasan['total_item'],
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+        }
 
         if (! $hasil['ok']) {
             return redirect()->back()->with('error', $hasil['pesan']);

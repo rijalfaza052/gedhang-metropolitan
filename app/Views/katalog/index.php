@@ -212,6 +212,58 @@
         </div>
     <?php endforeach; ?>
 </section>
+
+<!-- Modal Konfirmasi Tambah ke Keranjang -->
+<div id="modal-keranjang"
+     class="hidden fixed inset-0 z-[80] items-center justify-center p-4"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-keranjang-judul">
+    <div data-modal-tutup
+         class="absolute inset-0 bg-[#1E0E06]/70 backdrop-blur-md"
+         style="-webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);"></div>
+
+    <div id="modal-keranjang-panel"
+         class="relative w-full max-w-md rounded-3xl border border-[#E8D7B6] dark:border-white/12 bg-white dark:bg-[#2B150A] text-[#3B1B0B] dark:text-white p-6 sm:p-7 shadow-2xl">
+        <button type="button"
+                data-modal-tutup
+                aria-label="Tutup konfirmasi keranjang"
+                class="absolute top-3.5 right-3.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-2xl leading-none text-[#6B3F1D] dark:text-white/70 hover:bg-[#FFF9EC] dark:hover:bg-[#3B1B0B] focus-visible:outline-2 focus-visible:outline-[#FFC21A]">
+            <span aria-hidden="true">&times;</span>
+        </button>
+
+        <div class="flex flex-col items-center text-center space-y-4">
+            <div id="modal-keranjang-ceklis"
+                 class="w-16 h-16 rounded-full bg-[#16A34A]/15 border-2 border-[#16A34A] flex items-center justify-center text-[#16A34A]">
+                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+
+            <div class="space-y-1">
+                <h2 id="modal-keranjang-judul" class="ts-title text-xl sm:text-2xl text-[#3B1B0B] dark:text-white">
+                    Berhasil Ditambahkan!
+                </h2>
+                <p id="modal-keranjang-ringkasan" class="text-sm font-semibold text-[#6B3F1D] dark:text-white/80"></p>
+                <p id="modal-keranjang-subtotal" class="text-base font-bold text-[#881313] dark:text-[#FFC21A] tabular-nums"></p>
+                <p id="modal-keranjang-total-item" class="text-xs text-[#6B3F1D] dark:text-white/70 tabular-nums"></p>
+            </div>
+
+            <div class="w-full grid gap-2.5 sm:grid-cols-2 pt-2">
+                <button type="button"
+                        data-modal-tutup
+                        class="min-h-[46px] px-4 py-2.5 rounded-full border-2 border-[#3B1B0B]/20 dark:border-white/20 bg-[#FFF9EC] dark:bg-[#1E0E06] hover:bg-[#FFF4C4] dark:hover:bg-[#3B1B0B] text-sm font-bold text-[#3B1B0B] dark:text-white transition-colors">
+                    Tambah Menu Lain
+                </button>
+                <a href="<?= site_url('keranjang') ?>"
+                   class="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-sm font-bold text-[#1E0E06] transition-colors">
+                    <span>Langsung Checkout</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
