@@ -9,10 +9,12 @@ function initProdukSelector() {
     const hiddenInputs = document.querySelectorAll('[data-hidden-produk]');
 
     const sinkronkanProduk = (produkId) => {
+        // Update semua hidden input dengan produk yang dipilih
         hiddenInputs.forEach((input) => {
-            input.value = produkId;
+            input.value = String(produkId).trim();
         });
 
+        // Update visual state untuk semua radio
         radios.forEach((radio) => {
             const label = radio.closest('[data-produk-card]');
             if (!label) return;
@@ -25,8 +27,31 @@ function initProdukSelector() {
     };
 
     radios.forEach((radio) => {
+        // Sinkronkan saat halaman dimuat jika sudah ada yang checked
+        if (radio.checked) {
+            sinkronkanProduk(radio.value);
+        }
+        
+        // Event listener untuk perubahan radio
         radio.addEventListener('change', () => {
             if (radio.checked) {
+                sinkronkanProduk(radio.value);
+            }
+        });
+    });
+
+    // Event delegation: klik pada label/card akan memilih produk
+    document.querySelectorAll('[data-produk-card]').forEach((card) => {
+        card.addEventListener('click', (event) => {
+            // Hindari double-trigger jika user klik radio langsung
+            const isRadioClick = event.target.closest('input[name="pilihan_produk"]');
+            if (isRadioClick) {
+                return;
+            }
+            
+            const radio = card.querySelector('input[name="pilihan_produk"]');
+            if (radio) {
+                radio.checked = true;
                 sinkronkanProduk(radio.value);
             }
         });
@@ -94,23 +119,48 @@ function initMenuCardForms() {
             btn.addEventListener('click', () => {
                 if (!qtyInput) return;
                 const delta = Number(btn.getAttribute('data-qty-btn'));
-                const saatIni = Number(qtyInput.value) || 1;
-                const baru = Math.min(50, Math.max(1, saatIni + delta));
+                const parsed = Number.parseInt(qtyInput.value, 10);
+                const saatIni = Number.isNaN(parsed) ? 0 : parsed;
+                const baru = Math.min(50, Math.max(0, saatIni + delta));
                 qtyInput.value = String(baru);
+                if (baru >= 1 && errorEl) {
+                    errorEl.classList.add('hidden');
+                }
             });
         });
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
 
-            const ukuranTerpilih = form.querySelector('input[name="ukuran"]:checked');
-            const produkTerisi = produkInput && produkInput.value.trim() !== '';
+            const radioProduk = document.querySelector('input[name="pilihan_produk"]:checked');
+            if (radioProduk && produkInput) {
+                produkInput.value = String(radioProduk.value).trim();
+            }
 
-            if (!produkTerisi || !ukuranTerpilih) {
+            const ukuranTerpilih = form.querySelector('input[name="ukuran"]:checked');
+            const produkTerisi = produkInput && String(produkInput.value).trim() !== '';
+            const jumlahDipilih = Number.parseInt(qtyInput?.value || '0', 10);
+
+            // Validasi ketat
+            if (!produkTerisi) {
                 if (errorEl) {
-                    errorEl.textContent = !produkTerisi
-                        ? 'Pilih Pisang Nugget atau Pisang Lumpia terlebih dahulu di bagian atas.'
-                        : 'Pilih ukuran box (M atau L) sebelum menambah ke keranjang.';
+                    errorEl.textContent = 'Pilih Pisang Nugget atau Pisang Lumpia terlebih dahulu di bagian atas.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (!ukuranTerpilih) {
+                if (errorEl) {
+                    errorEl.textContent = 'Pilih ukuran box (M atau L) sebelum menambah ke keranjang.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (jumlahDipilih < 1) {
+                if (errorEl) {
+                    errorEl.textContent = 'Pilih jumlah minimal 1 box sebelum menambah ke keranjang.';
                     errorEl.classList.remove('hidden');
                 }
                 return;
