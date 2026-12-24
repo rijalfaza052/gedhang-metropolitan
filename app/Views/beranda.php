@@ -2,28 +2,34 @@
 
 <?= $this->section('content') ?>
 <!-- Bagian 1: Hero Dark Cocoa dengan 3D Nugget Box Asli -->
-<section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center">
-    <!-- Background 3D Box Photo Full-Bleed (Mobile & Desktop) -->
-    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+<section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center min-h-[460px] sm:min-h-[500px] md:min-h-[540px] lg:min-h-[580px]">
+    <!-- Background 3D Box Photo: Full-Bleed di Mobile, Porsi 72% Sisi Kanan di Desktop agar Tidak Nge-Zoom -->
+    <div class="absolute inset-0 md:left-auto md:right-0 md:w-[72%] pointer-events-none" aria-hidden="true">
         <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
              alt=""
              width="1200"
              height="900"
              fetchpriority="high"
              decoding="async"
-             class="w-full h-full object-cover object-[72%_center] md:object-right">
-        <!-- Overlay Gradasi Gelap Transparan untuk Kontras Teks -->
-        <div class="absolute inset-0 bg-gradient-to-r from-[#1E0E06]/95 via-[#1E0E06]/80 to-[#1E0E06]/40 md:from-[#1E0E06]/95 md:via-[#1E0E06]/70 md:to-[#1E0E06]/15"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#1E0E06]/85 via-transparent to-[#1E0E06]/45 md:from-[#1E0E06]/50 md:via-transparent md:to-transparent"></div>
+             class="w-full h-full object-cover object-[72%_center] md:object-center">
+        <!-- Overlay Gradasi Halus: Keterbacaan Mobile + Transisi Menyatu ke Kiri di Desktop -->
+        <div class="absolute inset-0 bg-gradient-to-r from-[#1E0E06]/95 via-[#1E0E06]/80 to-[#1E0E06]/40 md:from-[#46210B] md:via-[#46210B]/35 md:to-transparent dark:md:from-[#1E0E06] dark:md:via-[#1E0E06]/40 dark:md:to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1E0E06]/85 via-transparent to-[#1E0E06]/45 md:from-[#46210B]/40 md:via-transparent md:to-transparent dark:md:from-[#1E0E06]/50"></div>
     </div>
 
     <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-14 sm:pb-14 md:py-16 lg:py-20 w-full">
         <div class="grid gap-8 md:grid-cols-12 md:items-center">
             <!-- Kiri: Tipografi, Status, & CTA -->
             <div class="md:col-span-6 space-y-4">
-                <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FFC21A]">
-                    <span class="w-2 h-2 rounded-full <?= $statusToko['buka'] ? 'bg-[#FFC21A]' : 'bg-[#FCA5A5]' ?>"></span>
-                    <span>Pisang Nugget &amp; Pisang Lumpia &middot; <?= $statusToko['buka'] ? 'Buka ' . esc($pengaturan['jam_buka']) : 'Tutup (Buka ' . esc($pengaturan['jam_buka']) . ')' ?></span>
+                <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium bg-black/35 backdrop-blur-sm border border-white/15 whitespace-nowrap <?= $statusToko['buka'] ? 'text-emerald-200' : 'text-amber-100' ?>">
+                    <span class="w-2 h-2 rounded-full shrink-0 <?= $statusToko['buka'] ? 'bg-emerald-400' : 'bg-rose-400' ?>"></span>
+                    <span>
+                        <?php if ($statusToko['buka']): ?>
+                            Buka Sekarang &middot; s/d <?= esc(str_replace(':', '.', \App\Services\JamBukaService::JAM_TUTUP)) ?> WIB
+                        <?php else: ?>
+                            Tutup &middot; Buka <?= esc(str_replace('-', '–', (string) ($pengaturan['jam_buka'] ?? '14.00–21.30 WIB'))) ?>
+                        <?php endif; ?>
+                    </span>
                 </div>
 
                 <h1 class="ts-title text-[#FFF1D6] leading-[0.98]" style="font-size: clamp(2.35rem, 5vw, 3.85rem);">
