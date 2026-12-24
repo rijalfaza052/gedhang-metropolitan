@@ -37,7 +37,7 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="<?= site_url('/') ?>" class="flex items-center gap-2.5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded-lg">
                 <span class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#881313] shrink-0 bg-[#FFC21A]">
-                    <img src="<?= base_url('assets/images/logo.jpeg') ?>"
+                    <img src="<?= base_url('assets/images/logo.webp') ?>"
                          alt="Logo Gedhang Metropolitan"
                          width="40"
                          height="40"

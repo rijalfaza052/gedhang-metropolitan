@@ -81,6 +81,8 @@
                                      alt="<?= esc($m['nama']) ?>"
                                      width="40"
                                      height="40"
+                                     loading="lazy"
+                                     decoding="async"
                                      class="w-10 h-10 rounded-lg object-cover border border-[#E8D7B6] bg-[#FFF9EC]">
                             </td>
                             <td class="px-4 py-3.5 font-semibold text-[#3B1B0B]"><?= esc($m['kelompok']) ?></td>
@@ -185,11 +187,11 @@
 
             <div class="space-y-3 p-4 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC]">
                 <div class="flex items-center gap-3">
-                    <img id="modal-tambah-preview" src="<?= base_url('assets/images/menu/choco.jpeg') ?>" alt="Preview"
+                    <img id="modal-tambah-preview" src="<?= base_url('assets/images/menu/choco.webp') ?>" alt="Preview"
                          class="w-16 h-16 rounded-lg object-cover border border-[#E8D7B6] bg-white shrink-0">
                     <div class="flex-1 min-w-0">
-                        <label for="modal-tambah-foto" class="block text-xs font-semibold text-[#3B1B0B] mb-2">Foto Menu (JPG/PNG, maks 5 MB)</label>
-                        <input type="file" id="modal-tambah-foto" name="foto" accept="image/jpeg, image/png" data-preview-target="modal-tambah-preview"
+                        <label for="modal-tambah-foto" class="block text-xs font-semibold text-[#3B1B0B] mb-2">Foto Menu (JPG/PNG/WebP, maks 5 MB)</label>
+                        <input type="file" id="modal-tambah-foto" name="foto" accept="image/jpeg, image/png, image/webp" data-preview-target="modal-tambah-preview"
                                class="text-[11px] text-[#6B3F1D] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-[#FFF4C4] file:text-[#3B1B0B] hover:file:bg-[#FFC21A]">
                     </div>
                 </div>
@@ -267,8 +269,8 @@
                     <img id="modal-edit-preview" src="" alt="Preview"
                          class="w-16 h-16 rounded-lg object-cover border border-[#E8D7B6] bg-white shrink-0">
                     <div class="flex-1 min-w-0">
-                        <label for="modal-edit-foto" class="block text-xs font-semibold text-[#3B1B0B] mb-2">Ganti Foto (JPG/PNG, maks 5 MB)</label>
-                        <input type="file" id="modal-edit-foto" name="foto" accept="image/jpeg, image/png" data-preview-target="modal-edit-preview"
+                        <label for="modal-edit-foto" class="block text-xs font-semibold text-[#3B1B0B] mb-2">Ganti Foto (JPG/PNG/WebP, maks 5 MB)</label>
+                        <input type="file" id="modal-edit-foto" name="foto" accept="image/jpeg, image/png, image/webp" data-preview-target="modal-edit-preview"
                                class="text-[11px] text-[#6B3F1D] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-[#FFF4C4] file:text-[#3B1B0B] hover:file:bg-[#FFC21A]">
                     </div>
                 </div>

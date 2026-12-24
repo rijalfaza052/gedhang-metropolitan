@@ -19,7 +19,7 @@ class Beranda extends BaseController
             foreach ($daftarProduk as &$produk) {
                 if (empty($produk['foto_url'])) {
                     $slug = strtolower((string) preg_replace('/\s+/', '-', trim($produk['nama'])));
-                    $produk['foto_url'] = "assets/images/produk/{$slug}.jpeg";
+                    $produk['foto_url'] = "assets/images/produk/{$slug}.webp";
                 }
             }
             unset($produk);

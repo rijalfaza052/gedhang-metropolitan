@@ -40,6 +40,8 @@
                              alt="<?= esc($item['menu']) ?>"
                              width="96"
                              height="96"
+                             loading="lazy"
+                             decoding="async"
                              class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover bg-[#5C2E11] shrink-0">
 
                         <div class="flex-1 min-w-0 space-y-1">

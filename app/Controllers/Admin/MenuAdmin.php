@@ -187,12 +187,20 @@ class MenuAdmin extends BaseController
         }
 
         $ekstensi = strtolower((string) $file->getClientExtension());
-        if (! in_array($ekstensi, ['jpg', 'jpeg', 'png'], true)) {
-            return ['ok' => false, 'pesan' => 'Format foto harus JPG, JPEG, atau PNG.'];
+        if (! in_array($ekstensi, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return ['ok' => false, 'pesan' => 'Format foto harus JPG, JPEG, PNG, atau WebP.'];
         }
 
         if ($file->getSize() > self::MAKS_UKURAN_BYTE) {
             return ['ok' => false, 'pesan' => 'Ukuran foto maksimal 5 MB.'];
+        }
+
+        $handler = $this->deteksiHandlerWebp();
+        if ($handler === null) {
+            return [
+                'ok'    => false,
+                'pesan' => 'Server belum mendukung konversi WebP (ekstensi PHP GD atau Imagick dengan dukungan WebP belum aktif).',
+            ];
         }
 
         $tujuan = FCPATH . self::FOLDER_UPLOAD;
@@ -200,12 +208,56 @@ class MenuAdmin extends BaseController
             mkdir($tujuan, 0775, true);
         }
 
-        $namaBaru = $file->getRandomName();
-        $file->move($tujuan, $namaBaru);
+        $namaWebp   = pathinfo($file->getRandomName(), PATHINFO_FILENAME) . '.webp';
+        $pathTujuan = $tujuan . DIRECTORY_SEPARATOR . $namaWebp;
+        $sumberTemp = $file->getTempName();
 
-        return [
-            'ok'   => true,
-            'path' => self::FOLDER_UPLOAD . '/' . $namaBaru,
-        ];
+        try {
+            $infoGambar = @getimagesize($sumberTemp);
+            $lebarAsli  = is_array($infoGambar) ? (int) ($infoGambar[0] ?? 0) : 0;
+
+            $image = \Config\Services::image($handler)->withFile($sumberTemp);
+            if ($lebarAsli > 800) {
+                $image->resize(800, 800, true, 'width');
+            }
+
+            $image->convert(IMAGETYPE_WEBP)->save($pathTujuan, 80);
+
+            if (! is_file($pathTujuan)) {
+                return ['ok' => false, 'pesan' => 'Gagal menyimpan gambar hasil konversi WebP.'];
+            }
+
+            return [
+                'ok'   => true,
+                'path' => self::FOLDER_UPLOAD . '/' . $namaWebp,
+            ];
+        } catch (\Throwable $e) {
+            if (is_file($pathTujuan)) {
+                @unlink($pathTujuan);
+            }
+            log_message('error', 'Gagal memproses upload foto WebP: ' . $e->getMessage());
+
+            return ['ok' => false, 'pesan' => 'Gagal mengompresi gambar ke WebP. Pastikan file gambar valid.'];
+        }
+    }
+
+    private function deteksiHandlerWebp(): ?string
+    {
+        if (extension_loaded('gd') && function_exists('imagewebp')) {
+            return 'gd';
+        }
+
+        if (extension_loaded('imagick') && class_exists(\Imagick::class)) {
+            try {
+                $formats = \Imagick::queryFormats('WEBP');
+                if (! empty($formats)) {
+                    return 'imagick';
+                }
+            } catch (\Throwable $e) {
+                return null;
+            }
+        }
+
+        return null;
     }
 }

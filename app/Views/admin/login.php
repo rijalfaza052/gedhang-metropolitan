@@ -10,7 +10,7 @@
 <body class="bg-[#46210B] text-[#3B1B0B] min-h-screen flex items-center justify-center px-4 py-10">
     <main class="w-full max-w-md bg-white border border-[#E8D7B6] rounded-2xl overflow-hidden shadow-xl">
         <div class="bg-[#FFF4C4] border-b border-[#E8D7B6] px-6 py-5 flex items-center gap-4">
-            <img src="<?= base_url('assets/images/logo.jpeg') ?>"
+            <img src="<?= base_url('assets/images/logo.webp') ?>"
                  alt="Logo Gedhang Metropolitan"
                  width="48"
                  height="48"

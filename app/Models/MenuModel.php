@@ -45,8 +45,8 @@ class MenuModel extends Model
         }
 
         $slug      = strtolower((string) preg_replace('/\s+/', '-', trim($menu['nama'])));
-        $fileMenu  = "assets/images/menu/{$slug}.jpeg";
-        $fileDasar = 'assets/images/menu/' . strtolower($menu['kelompok']) . '.jpeg';
+        $fileMenu  = "assets/images/menu/{$slug}.webp";
+        $fileDasar = 'assets/images/menu/' . strtolower($menu['kelompok']) . '.webp';
 
         if (is_file(FCPATH . $fileMenu)) {
             return ['path' => $fileMenu, 'fallback' => false];

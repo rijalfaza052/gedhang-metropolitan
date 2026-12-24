@@ -31,7 +31,7 @@ class Katalog extends BaseController
                 $produk['slug'] = $slug;
 
                 if (empty($produk['foto_url'])) {
-                    $produk['foto_url'] = "assets/images/produk/{$slug}.jpeg";
+                    $produk['foto_url'] = "assets/images/produk/{$slug}.webp";
                 }
             }
             unset($produk);

@@ -8,11 +8,12 @@
          style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%); mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%);">
         <div class="w-full h-full"
              style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%);">
-            <img src="<?= base_url('assets/images/hero-gedhang-box.jpeg') ?>"
+            <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
                  alt=""
                  width="1200"
                  height="900"
                  fetchpriority="high"
+                 decoding="async"
                  class="w-full h-full object-cover object-center">
         </div>
     </div>
@@ -54,11 +55,12 @@
             <!-- Kanan (Mobile < 768px): Foto 3D Box Utuh -->
             <div class="md:hidden">
                 <a href="<?= site_url('menu') ?>" data-animate="hover" class="block rounded-3xl overflow-hidden border border-[#E8C79B]/25 shadow-xl">
-                    <img src="<?= base_url('assets/images/hero-gedhang-box.jpeg') ?>"
+                    <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
                          alt="Kotak Pisang Nugget 3D Gedhang Metropolitan"
                          width="800"
                          height="600"
                          fetchpriority="high"
+                         decoding="async"
                          class="w-full aspect-[4/3] object-cover">
                 </a>
             </div>
@@ -131,6 +133,7 @@
                              width="400"
                              height="400"
                              loading="lazy"
+                             decoding="async"
                              class="w-full aspect-square object-cover bg-[#46210B]">
                         <div class="p-4 flex-1 flex flex-col justify-between gap-2">
                             <div>
@@ -186,6 +189,7 @@
                              width="600"
                              height="450"
                              loading="lazy"
+                             decoding="async"
                              class="w-full h-52 sm:h-60 object-cover bg-[#FFF9EC]">
                         <div class="p-5 sm:p-6 flex items-center justify-between gap-4">
                             <div>

@@ -43,6 +43,8 @@
                                  alt="<?= esc($produk['nama']) ?>"
                                  width="56"
                                  height="56"
+                                 loading="lazy"
+                                 decoding="async"
                                  class="w-12 h-12 rounded-xl object-cover shrink-0 bg-[#FFF9EC]">
                             <div>
                                 <span class="block font-bold text-sm sm:text-base text-[#3B1B0B]"><?= esc($produk['nama']) ?></span>
@@ -124,6 +126,7 @@
                                  width="400"
                                  height="400"
                                  loading="lazy"
+                                 decoding="async"
                                  class="w-full aspect-square object-cover bg-[#5C2E11]">
 
                             <form action="<?= site_url('keranjang/tambah') ?>"
