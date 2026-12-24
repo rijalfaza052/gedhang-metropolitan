@@ -3,22 +3,21 @@
 <?= $this->section('content') ?>
 <!-- Bagian 1: Hero Dark Cocoa dengan 3D Nugget Box Asli -->
 <section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center">
-    <!-- Background 3D Box Photo di Sisi Kanan pada Desktop/Tablet (Fade Transparan Tanpa Garis Sambungan) -->
-    <div class="hidden md:block absolute inset-y-0 right-0 w-[72%] pointer-events-none"
-         style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%); mask-image: linear-gradient(to right, transparent 0%, black 36%, black 100%);">
-        <div class="w-full h-full"
-             style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 82%, transparent 100%);">
-            <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
-                 alt=""
-                 width="1200"
-                 height="900"
-                 fetchpriority="high"
-                 decoding="async"
-                 class="w-full h-full object-cover object-center">
-        </div>
+    <!-- Background 3D Box Photo Full-Bleed (Mobile & Desktop) -->
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
+             alt=""
+             width="1200"
+             height="900"
+             fetchpriority="high"
+             decoding="async"
+             class="w-full h-full object-cover object-[72%_center] md:object-right">
+        <!-- Overlay Gradasi Gelap Transparan untuk Kontras Teks -->
+        <div class="absolute inset-0 bg-gradient-to-r from-[#1E0E06]/95 via-[#1E0E06]/80 to-[#1E0E06]/40 md:from-[#1E0E06]/95 md:via-[#1E0E06]/70 md:to-[#1E0E06]/15"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1E0E06]/85 via-transparent to-[#1E0E06]/45 md:from-[#1E0E06]/50 md:via-transparent md:to-transparent"></div>
     </div>
 
-    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 md:py-16 lg:py-20 w-full">
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-14 sm:pb-14 md:py-16 lg:py-20 w-full">
         <div class="grid gap-8 md:grid-cols-12 md:items-center">
             <!-- Kiri: Tipografi, Status, & CTA -->
             <div class="md:col-span-6 space-y-4">
@@ -50,39 +49,6 @@
                         Tentang Kami
                     </a>
                 </div>
-            </div>
-
-            <!-- Kanan (Mobile < 768px): Foto 3D Box Utuh -->
-            <div class="md:hidden">
-                <a href="<?= site_url('menu') ?>" data-animate="hover" class="block rounded-3xl overflow-hidden border border-[#E8C79B]/25 shadow-xl">
-                    <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
-                         alt="Kotak Pisang Nugget 3D Gedhang Metropolitan"
-                         width="800"
-                         height="600"
-                         fetchpriority="high"
-                         decoding="async"
-                         class="w-full aspect-[4/3] object-cover">
-                </a>
-            </div>
-        </div>
-
-        <!-- Strip Info 4 Kolom di Kolom Kiri/Bawah dengan Backdrop Kontras -->
-        <div class="mt-10 pt-5 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-[#1E0E06]/90 via-[#1E0E06]/75 to-[#1E0E06]/40 border border-white/12 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs sm:text-sm text-white md:max-w-3xl">
-            <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
-                <span>Pisang Nugget &amp; Lumpia</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
-                <span>30 Pilihan Varian Glaze</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#FFC21A] shrink-0"></span>
-                <span>Pembayaran QRIS Instan</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#881313] ring-1 ring-white/40 shrink-0"></span>
-                <span>Buka <?= esc($pengaturan['jam_buka']) ?></span>
             </div>
         </div>
     </div>

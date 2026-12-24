@@ -63,7 +63,7 @@
     background: #1E0E06;
 }
 
-.dark img[src*="hero-gedhang-box.jpeg"] {
+.dark img[src*="hero-gedhang-box.webp"] {
     filter: brightness(0.76) contrast(1.06);
 }
 
