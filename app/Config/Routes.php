@@ -17,6 +17,8 @@ $routes->get('/pesanan/(:segment)/bayar', 'Pesanan::bayar/$1');
 $routes->get('/pesanan/(:segment)/status', 'Pesanan::status/$1');
 $routes->post('/webhook/midtrans', 'Webhook::midtrans');
 $routes->get('/struk/(:segment)', 'Struk::index/$1');
+$routes->get('/monitoring-pesanan', 'Riwayat::index');
+$routes->addRedirect('/riwayat-pesanan', 'monitoring-pesanan', 301);
 $routes->get('/admin/login', 'Admin\Auth::login');
 $routes->post('/admin/login', 'Admin\Auth::prosesLogin', ['filter' => 'throttle']);
 $routes->post('/admin/logout', 'Admin\Auth::logout');

@@ -11,10 +11,16 @@
                 Periksa kembali pilihan rasa dan ukuran box sebelum melanjutkan ke pembayaran QRIS.
             </p>
         </div>
-        <a href="<?= site_url('menu') ?>"
-           class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full border border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] self-start">
-            + Tambah Menu Lain
-        </a>
+        <div class="flex flex-wrap items-center gap-2 self-start">
+            <a href="<?= site_url('monitoring-pesanan') ?>"
+               class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full border border-[#E8D7B6] dark:border-white/15 bg-white dark:bg-[#2B150A] hover:bg-[#FFF9EC] dark:hover:bg-[#3B1B0B] text-sm font-semibold text-[#3B1B0B] dark:text-white transition-colors">
+                Monitoring Pesanan
+            </a>
+            <a href="<?= site_url('menu') ?>"
+               class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full border border-[#E8D7B6] dark:border-white/15 bg-white dark:bg-[#2B150A] hover:bg-[#FFF9EC] dark:hover:bg-[#3B1B0B] text-sm font-semibold text-[#3B1B0B] dark:text-white transition-colors">
+                + Tambah Menu Lain
+            </a>
+        </div>
     </div>
 
     <?php if (empty($items)): ?>

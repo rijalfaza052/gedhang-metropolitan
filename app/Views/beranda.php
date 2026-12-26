@@ -190,32 +190,39 @@
     </div>
 </section>
 
-<!-- Bagian 4: Cara Pesan - 3 Langkah Mudah (Warm Cream #FFF9EC) -->
+<!-- Bagian 4: Cara Pesan - 4 Langkah Mudah (Warm Cream #FFF9EC) -->
 <section class="bg-[#FFF9EC] text-[#3B1B0B]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <h2 data-animate="words" class="ts-title text-[#3B1B0B] mb-6" style="font-size: clamp(1.6rem, 3.2vw, 2.25rem);">
             Cara Pesan di Gedhang Metropolitan
         </h2>
-        <div class="grid gap-5 md:grid-cols-3">
+        <div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             <div data-animate="card" class="bg-white border-2 border-[#3B1B0B]/10 rounded-2xl p-6 shadow-sm">
                 <p class="text-xl font-bold text-[#881313] tabular-nums">01</p>
-                <h3 class="mt-3 text-lg font-bold text-[#3B1B0B]">Pilih Varian Menu</h3>
+                <h3 class="mt-3 text-lg font-bold text-[#3B1B0B]">Pilih Menu &amp; Ukuran</h3>
                 <p class="mt-2.5 text-sm text-[#3B1B0B]/70 leading-relaxed">
-                    Pilih Pisang Nugget atau Pisang Lumpia, ukuran Box M atau L, dan 1 rasa favoritmu.
+                    Pilih varian favoritmu, tentukan ukuran <strong>Box M</strong> atau <strong>Box L</strong>, tambahkan catatan jika perlu, lalu klik <strong>Tambah</strong>. Jumlah bisa langsung diatur atau dibatalkan lewat tombol <strong>- / +</strong> tanpa harus membuka keranjang.
                 </p>
             </div>
             <div data-animate="card" class="bg-white border-2 border-[#3B1B0B]/10 rounded-2xl p-6 shadow-sm">
                 <p class="text-xl font-bold text-[#881313] tabular-nums">02</p>
-                <h3 class="mt-3 text-lg font-bold text-[#3B1B0B]">Isi Data Pemesanan</h3>
+                <h3 class="mt-3 text-lg font-bold text-[#3B1B0B]">Checkout di Keranjang</h3>
                 <p class="mt-2.5 text-sm text-[#3B1B0B]/70 leading-relaxed">
-                    Buka keranjang, isi nama pemesan, lalu pilih ambil di tempat atau diantar GoSend beserta alamat.
+                    Buka ikon keranjang di pojok kanan atas, cek kembali pesananmu, isi nama pemesan, lalu pilih metode <strong>Ambil di Tempat</strong> atau <strong>Delivery</strong> beserta alamat tujuan.
                 </p>
             </div>
             <div data-animate="card" class="bg-white border-2 border-[#3B1B0B]/10 rounded-2xl p-6 shadow-sm">
                 <p class="text-xl font-bold text-[#881313] tabular-nums">03</p>
                 <h3 class="mt-3 text-lg font-bold text-[#3B1B0B]">Bayar QRIS &amp; Konfirmasi WA</h3>
                 <p class="mt-2.5 text-sm text-[#3B1B0B]/70 leading-relaxed">
-                    Selesaikan pembayaran QRIS sampai tampil struk LUNAS, lalu tekan Kirim ke WhatsApp outlet.
+                    Selesaikan pembayaran melalui popup <strong>QRIS</strong> hingga tampil struk <strong>LUNAS</strong>, lalu tekan tombol <strong>Kirim ke WhatsApp Outlet</strong> untuk konfirmasi agar pesanan segera diproses.
+                </p>
+            </div>
+            <div data-animate="card" class="bg-white border-2 border-[#3B1B0B]/10 rounded-2xl p-6 shadow-sm">
+                <p class="text-xl font-bold text-[#881313] tabular-nums">04</p>
+                <h3 class="mt-3 text-lg font-bold text-[#3B1B0B]">Pantau Status Pesanan</h3>
+                <p class="mt-2.5 text-sm text-[#3B1B0B]/70 leading-relaxed">
+                    Buka menu <strong>Monitoring</strong> di navbar untuk memantau progres pesananmu secara otomatis (<em>Menunggu Pembayaran</em>, <em>Diproses / Dikerjakan</em>, <em>Siap Diambil</em> atau <em>Sedang Diantar</em>, hingga <em>Selesai</em>) tanpa perlu login atau mengetik kode struk.
                 </p>
             </div>
         </div>

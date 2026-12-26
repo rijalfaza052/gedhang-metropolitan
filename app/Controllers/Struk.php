@@ -23,6 +23,8 @@ class Struk extends BaseController
             throw PageNotFoundException::forPageNotFound('Struk pesanan tidak ditemukan.');
         }
 
+        (new \App\Services\RiwayatService())->simpanKeMonitoring((string) $pesanan['kode']);
+
         // Sinkronkan status langsung ke API Midtrans bila masih Menunggu Pembayaran
         if ($pesanan['status'] === PesananModel::STATUS_MENUNGGU) {
             $midtrans = new MidtransService();

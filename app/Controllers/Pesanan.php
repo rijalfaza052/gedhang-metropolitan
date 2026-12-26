@@ -37,6 +37,8 @@ class Pesanan extends BaseController
             return redirect()->back()->withInput()->with('error', $hasil['pesan']);
         }
 
+        (new \App\Services\RiwayatService())->simpanKeMonitoring((string) $hasil['kode']);
+
         return redirect()->to(site_url('pesanan/' . $hasil['kode'] . '/bayar'));
     }
 
@@ -46,6 +48,8 @@ class Pesanan extends BaseController
         if (! $pesanan) {
             throw PageNotFoundException::forPageNotFound('Pesanan tidak ditemukan.');
         }
+
+        (new \App\Services\RiwayatService())->simpanKeMonitoring((string) $pesanan['kode']);
 
         $midtransService = new MidtransService();
         $pesanan         = $midtransService->sinkronkanPesanan($pesanan);
