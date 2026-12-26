@@ -1,6 +1,12 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
+<?php
+$sudahDibayar = ! in_array($pesanan['status'], [
+    \App\Models\PesananModel::STATUS_MENUNGGU,
+    \App\Models\PesananModel::STATUS_BATAL,
+], true);
+?>
 <section class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
     <div class="bg-white border border-[#E8D7B6] rounded-2xl overflow-hidden shadow-sm">
         <div class="bg-[#FFF9EC] border-b border-[#E8D7B6] px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
@@ -8,8 +14,8 @@
                 <p class="text-xs font-bold uppercase tracking-wide text-[#881313]">Pembayaran QRIS</p>
                 <h1 class="ts-title text-xl sm:text-2xl text-[#3B1B0B] tabular-nums"><?= esc($pesanan['kode']) ?></h1>
             </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#3B1B0B] text-[#FFF1D6]">
-                <?= esc($pesanan['status']) ?>
+            <span class="px-3 py-1 rounded-full text-xs font-bold <?= $sudahDibayar ? 'bg-[#16A34A] text-white' : 'bg-[#3B1B0B] text-[#FFF1D6]' ?>">
+                <?= $sudahDibayar ? 'Sudah Dibayar' : esc($pesanan['status']) ?>
             </span>
         </div>
 
@@ -56,26 +62,28 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (! empty($snapToken)): ?>
+            <?php if ($sudahDibayar): ?>
+                <a href="<?= site_url('struk/' . $pesanan['token_struk']) ?>"
+                   class="w-full min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-base transition-colors">
+                    Buka Struk
+                </a>
+            <?php elseif (! empty($snapToken)): ?>
                 <div class="space-y-3">
                     <button type="button"
                             id="btn-bayar-qris"
                             class="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-base transition-colors">
                         Bayar Sekarang (QRIS)
                     </button>
-                    <a href="<?= site_url('struk/' . $pesanan['token_struk']) ?>"
-                       class="w-full min-h-[44px] inline-flex items-center justify-center px-6 py-2.5 rounded-full border-2 border-[#3B1B0B] hover:bg-[#3B1B0B] hover:text-[#FFF1D6] text-[#3B1B0B] font-bold text-sm transition-colors">
-                        Sudah Bayar? Cek Status &amp; Buka Struk
-                    </a>
                     <p id="pesan-status-bayar" class="text-xs text-center text-[#6B3F1D]">
-                        Jika popup QRIS tertutup sebelum selesai, klik tombol di atas untuk membuka pembayaran lagi.
+                        Selesaikan pembayaran melalui popup QRIS.
                     </p>
                 </div>
             <?php else: ?>
-                <a href="<?= site_url('struk/' . $pesanan['token_struk']) ?>"
-                   class="w-full min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-base transition-colors">
-                    Buka Struk Digital &amp; Kirim ke WhatsApp
-                </a>
+                <button type="button"
+                        onclick="window.location.reload()"
+                        class="w-full min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-base transition-colors">
+                    Muat Ulang Pembayaran QRIS
+                </button>
             <?php endif; ?>
         </div>
     </div>

@@ -56,6 +56,8 @@ class Keranjang extends BaseController
                 ->setJSON([
                     'ok'         => $hasil['ok'],
                     'pesan'      => $hasil['pesan'],
+                    'key'        => $hasil['key'] ?? null,
+                    'jumlah'     => (int) ($hasil['jumlah'] ?? 0),
                     'total_item' => $ringkasan['total_item'],
                     'csrf_token' => csrf_token(),
                     'csrf_hash'  => csrf_hash(),
@@ -69,24 +71,69 @@ class Keranjang extends BaseController
         return redirect()->back()->with('sukses', $hasil['pesan']);
     }
 
-    public function ubah(): RedirectResponse
+    public function ubah(): RedirectResponse|ResponseInterface
     {
         $key    = (string) $this->request->getPost('key');
         $jumlah = (int) $this->request->getPost('jumlah');
 
         $this->cartService->ubahJumlah($key, $jumlah);
         $pesan = $jumlah <= 0
-            ? 'Item berhasil dihapus dari keranjang.'
+            ? 'Item dihapus dari keranjang.'
             : 'Jumlah item diperbarui.';
+
+        $isAjax = $this->request->isAJAX()
+            || str_contains($this->request->getHeaderLine('Accept'), 'application/json');
+
+        if ($isAjax) {
+            $ringkasan  = $this->cartService->ringkasan();
+            $jumlahBaru = 0;
+            foreach ($ringkasan['items'] as $item) {
+                if (($item['key'] ?? '') === $key) {
+                    $jumlahBaru = (int) $item['jumlah'];
+                    break;
+                }
+            }
+
+            return $this->response
+                ->setStatusCode(200)
+                ->setJSON([
+                    'ok'         => true,
+                    'pesan'      => $pesan,
+                    'key'        => $key,
+                    'jumlah'     => $jumlahBaru,
+                    'total_item' => $ringkasan['total_item'],
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+        }
 
         return redirect()->to(site_url('keranjang'))->with('sukses', $pesan);
     }
 
-    public function hapus(): RedirectResponse
+    public function hapus(): RedirectResponse|ResponseInterface
     {
         $key = (string) $this->request->getPost('key');
 
         $this->cartService->hapus($key);
+
+        $isAjax = $this->request->isAJAX()
+            || str_contains($this->request->getHeaderLine('Accept'), 'application/json');
+
+        if ($isAjax) {
+            $ringkasan = $this->cartService->ringkasan();
+
+            return $this->response
+                ->setStatusCode(200)
+                ->setJSON([
+                    'ok'         => true,
+                    'pesan'      => 'Item dihapus dari keranjang.',
+                    'key'        => $key,
+                    'jumlah'     => 0,
+                    'total_item' => $ringkasan['total_item'],
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+        }
 
         return redirect()->to(site_url('keranjang'))->with('sukses', 'Item dihapus dari keranjang.');
     }

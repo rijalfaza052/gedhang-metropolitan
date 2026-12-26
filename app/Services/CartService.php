@@ -103,8 +103,10 @@ class CartService
         session()->set(self::SESSION_KEY, $keranjang);
 
         return [
-            'ok'    => true,
-            'pesan' => "{$produk['nama']} {$menu['nama']} (Box {$ukuran}) masuk ke keranjang.",
+            'ok'     => true,
+            'pesan'  => "{$produk['nama']} {$menu['nama']} (Box {$ukuran}) masuk ke keranjang.",
+            'key'    => $key,
+            'jumlah' => (int) $keranjang[$key]['jumlah'],
         ];
     }
 

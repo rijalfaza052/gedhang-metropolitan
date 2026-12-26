@@ -128,7 +128,8 @@
                 <div id="<?= esc($stripId) ?>"
                      data-carousel-slider
                      data-total-slides="<?= $totalSlides ?>"
-                     class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-4 no-scrollbar pb-1">
+                     style="touch-action: pan-x pan-y; overscroll-behavior-x: contain; overscroll-behavior-y: auto;"
+                     class="flex overflow-x-auto overflow-y-hidden snap-x snap-proximity overscroll-x-contain overscroll-y-auto scroll-smooth gap-4 no-scrollbar pb-1">
                     <?php foreach ($slides as $slideIndex => $slideItems): ?>
                         <div data-carousel-slide
                              data-slide-index="<?= $slideIndex ?>"
@@ -183,33 +184,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="space-y-1.5 md:space-y-2 mt-auto pt-1">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="text-[11px] md:text-xs font-medium text-[#6B3F1D]">Jumlah:</span>
-                                                <div class="inline-flex items-center border border-[#E8D7B6] dark:border-white/12 dark:bg-[#2B150A] dark:text-white rounded-lg overflow-hidden">
-                                                    <button type="button"
-                                                            data-qty-btn="-1"
-                                                            aria-label="Kurangi jumlah <?= esc($item['nama']) ?>"
-                                                            class="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-xs md:text-sm text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
-                                                        -
-                                                    </button>
-                                                    <input type="number"
-                                                           name="jumlah"
-                                                           value="0"
-                                                           min="0"
-                                                           max="50"
-                                                           readonly
-                                                           aria-label="Jumlah <?= esc($item['nama']) ?>"
-                                                           class="w-7 md:w-8 text-center text-xs md:text-sm font-bold text-[#3B1B0B] tabular-nums bg-transparent dark:!bg-transparent dark:text-white border-0 shadow-none outline-none focus:outline-none">
-                                                    <button type="button"
-                                                            data-qty-btn="1"
-                                                            aria-label="Tambah jumlah <?= esc($item['nama']) ?>"
-                                                            class="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-xs md:text-sm text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
-                                                        +
-                                                    </button>
-                                                </div>
-                                            </div>
-
+                                        <div class="space-y-1.5 mt-auto pt-1">
                                             <input type="text"
                                                    name="catatan"
                                                    maxlength="150"
@@ -220,9 +195,35 @@
                                             <p data-form-error class="hidden text-[11px] font-semibold text-[#881313]"></p>
 
                                             <button type="submit"
-                                                    class="w-full py-1.5 md:py-2 px-3 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 text-[#3B1B0B] font-semibold text-xs md:text-sm transition-colors">
-                                                Tambah ke Keranjang
+                                                    data-cart-add-btn
+                                                    aria-label="Tambah <?= esc($item['nama']) ?> ke Keranjang"
+                                                    class="w-full h-10 flex items-center justify-center gap-2 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 active:scale-[0.98] text-[#3B1B0B] text-xs md:text-sm font-bold transition-all disabled:opacity-60 disabled:cursor-wait">
+                                                <span>Tambah</span>
+                                                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                                                </svg>
                                             </button>
+
+                                            <div data-cart-stepper
+                                                 class="hidden w-full h-10 grid-cols-3 items-center rounded-full border-2 border-[#FFC21A] bg-[#FFF9EC] dark:bg-[#2B150A] overflow-hidden">
+                                                <button type="button"
+                                                        data-stepper-minus
+                                                        aria-label="Kurangi <?= esc($item['nama']) ?>"
+                                                        class="h-full inline-flex items-center justify-center font-extrabold text-base text-[#3B1B0B] dark:text-white hover:bg-[#FFC21A]/25 dark:hover:bg-[#3B1B0B] transition-colors disabled:opacity-50">
+                                                    &minus;
+                                                </button>
+                                                <span data-stepper-qty
+                                                      aria-live="polite"
+                                                      class="h-full inline-flex items-center justify-center text-xs md:text-sm font-extrabold text-[#3B1B0B] dark:text-white tabular-nums select-none">
+                                                    1
+                                                </span>
+                                                <button type="button"
+                                                        data-stepper-plus
+                                                        aria-label="Tambah <?= esc($item['nama']) ?>"
+                                                        class="h-full inline-flex items-center justify-center font-extrabold text-base text-[#3B1B0B] dark:text-white hover:bg-[#FFC21A]/25 dark:hover:bg-[#3B1B0B] transition-colors disabled:opacity-50">
+                                                    +
+                                                </button>
+                                            </div>
                                         </div>
                                     </form>
                                 </article>
@@ -303,8 +304,26 @@
         </div>
     </div>
 </div>
+<!-- Toast Notifikasi Ringkas -->
+<div id="gm-toast"
+     role="status"
+     aria-live="polite"
+     class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] opacity-0 translate-y-2 transition-all duration-200 px-4 py-2.5 rounded-full bg-[#3B1B0B] dark:bg-[#2B150A] border border-[#FFC21A]/50 text-[#FFF1D6] dark:text-white text-xs sm:text-sm font-semibold shadow-xl whitespace-nowrap">
+</div>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script>
+    window.GM_CART_MAP = <?= json_encode($keranjangMap ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    window.GM_CART_URLS = {
+        tambah: <?= json_encode(site_url('keranjang/tambah')) ?>,
+        ubah: <?= json_encode(site_url('keranjang/ubah')) ?>,
+        hapus: <?= json_encode(site_url('keranjang/hapus')) ?>
+    };
+    window.GM_CSRF = {
+        name: <?= json_encode(csrf_token()) ?>,
+        hash: <?= json_encode(csrf_hash()) ?>
+    };
+</script>
 <script defer src="<?= base_url('assets/js/katalog.js') ?>"></script>
 <?= $this->endSection() ?>

@@ -69,10 +69,21 @@ class Katalog extends BaseController
             $produkTerpilih = $daftarProduk[0]['id'];
         }
 
+        $cartService  = new \App\Services\CartService();
+        $keranjangMap = [];
+        foreach ($cartService->ambilSemua() as $itemCart) {
+            $comboKey = $itemCart['produk_id'] . '_' . $itemCart['menu_id'] . '_' . strtoupper((string) $itemCart['ukuran']);
+            $keranjangMap[$comboKey] = [
+                'key'    => (string) $itemCart['key'],
+                'jumlah' => (int) $itemCart['jumlah'],
+            ];
+        }
+
         $data = $this->dataLayoutDasar('Katalog Menu - Gedhang Metropolitan');
         $data['daftarProduk']    = $daftarProduk;
         $data['produkTerpilih']  = $produkTerpilih;
         $data['menuPerKelompok'] = $menuPerKelompok;
+        $data['keranjangMap']    = $keranjangMap;
 
         return view('katalog/index', $data);
     }

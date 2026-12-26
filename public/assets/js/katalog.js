@@ -1,8 +1,15 @@
+const cartState = {
+    map: {},
+    toastTimer: null,
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+    cartState.map = Object.assign({}, window.GM_CART_MAP || {});
     initProdukSelector();
     initKelompokTabs();
     initKelompokCarousels();
     initMenuCardForms();
+    syncAllMenuCards();
 });
 
 function initProdukSelector() {
@@ -25,6 +32,8 @@ function initProdukSelector() {
             label.classList.toggle('border-[#E8D7B6]', !terpilih);
             label.classList.toggle('bg-white', !terpilih);
         });
+
+        syncAllMenuCards();
     };
 
     radios.forEach((radio) => {
@@ -195,144 +204,322 @@ function initKelompokCarousels() {
     });
 }
 
-function initMenuCardForms() {
+function syncCsrf(data) {
+    if (data && data.csrf_token && data.csrf_hash) {
+        window.GM_CSRF = { name: data.csrf_token, hash: data.csrf_hash };
+        document.querySelectorAll(`input[name="${data.csrf_token}"]`).forEach((el) => {
+            el.value = data.csrf_hash;
+        });
+    }
+}
+
+function updateCartBadge(totalItem) {
+    const badge = document.getElementById('navbar-cart-count');
+    if (badge && typeof totalItem !== 'undefined') {
+        badge.textContent = String(totalItem);
+        badge.classList.toggle('hidden', Number(totalItem) <= 0);
+    }
+}
+
+function showToast(pesan) {
+    const toast = document.getElementById('gm-toast');
+    if (!toast || !pesan) return;
+
+    toast.textContent = pesan;
+    toast.classList.remove('opacity-0', 'translate-y-2');
+    toast.classList.add('opacity-100', 'translate-y-0');
+
+    if (cartState.toastTimer) {
+        window.clearTimeout(cartState.toastTimer);
+    }
+    cartState.toastTimer = window.setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+    }, 2200);
+}
+
+function getActiveProdukId(form) {
+    const radioProduk = document.querySelector('input[name="pilihan_produk"]:checked');
+    const produkInput = form.querySelector('[data-hidden-produk]');
+    if (radioProduk) {
+        const val = String(radioProduk.value).trim();
+        if (produkInput) produkInput.value = val;
+        return val;
+    }
+    return produkInput ? String(produkInput.value).trim() : '';
+}
+
+function getComboKey(produkId, menuId, ukuran) {
+    return `${produkId}_${menuId}_${String(ukuran).toUpperCase()}`;
+}
+
+function syncCardState(form, autoCheckExisting = false) {
+    const produkId = getActiveProdukId(form);
+    const menuId = form.querySelector('input[name="menu_id"]')?.value || '';
+    const hargaEl = form.querySelector('[data-harga-display]');
+    const addBtn = form.querySelector('[data-cart-add-btn]');
+    const stepper = form.querySelector('[data-cart-stepper]');
+    const qtyEl = form.querySelector('[data-stepper-qty]');
+
+    let ukuranRadio = form.querySelector('input[name="ukuran"]:checked');
+
+    if (!ukuranRadio && autoCheckExisting && produkId && menuId) {
+        const entryM = cartState.map[getComboKey(produkId, menuId, 'M')];
+        const entryL = cartState.map[getComboKey(produkId, menuId, 'L')];
+        if (entryM && entryM.jumlah >= 1) {
+            ukuranRadio = form.querySelector('input[name="ukuran"][value="M"]');
+        } else if (entryL && entryL.jumlah >= 1) {
+            ukuranRadio = form.querySelector('input[name="ukuran"][value="L"]');
+        }
+        if (ukuranRadio) {
+            ukuranRadio.checked = true;
+        }
+    }
+
+    if (ukuranRadio && hargaEl) {
+        const harga = Number(ukuranRadio.getAttribute('data-harga'));
+        hargaEl.textContent = 'Rp' + harga.toLocaleString('id-ID');
+    } else if (hargaEl && hargaEl.dataset.hargaDefault) {
+        hargaEl.textContent = hargaEl.dataset.hargaDefault;
+    }
+
+    const comboKey = produkId && menuId && ukuranRadio
+        ? getComboKey(produkId, menuId, ukuranRadio.value)
+        : '';
+    const entry = comboKey ? cartState.map[comboKey] : null;
+    const qty = entry ? Number(entry.jumlah || 0) : 0;
+
+    if (addBtn && stepper && qtyEl) {
+        if (qty >= 1) {
+            addBtn.classList.remove('flex');
+            addBtn.classList.add('hidden');
+            stepper.classList.remove('hidden');
+            stepper.classList.add('grid');
+            qtyEl.textContent = String(qty);
+        } else {
+            stepper.classList.remove('grid');
+            stepper.classList.add('hidden');
+            addBtn.classList.remove('hidden');
+            addBtn.classList.add('flex');
+        }
+    }
+}
+
+function syncAllMenuCards(autoCheckExisting = false) {
     document.querySelectorAll('[data-menu-form]').forEach((form) => {
-        const hargaEl = form.querySelector('[data-harga-display]');
-        const qtyInput = form.querySelector('input[name="jumlah"]');
+        syncCardState(form, autoCheckExisting);
+    });
+}
+
+async function postCartAction(url, payload) {
+    const body = new FormData();
+    Object.entries(payload).forEach(([k, v]) => body.append(k, String(v)));
+
+    if (window.GM_CSRF && window.GM_CSRF.name && window.GM_CSRF.hash) {
+        body.append(window.GM_CSRF.name, window.GM_CSRF.hash);
+    }
+
+    const response = await fetch(url, {
+        method: 'POST',
+        body,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+        },
+    });
+
+    const data = await response.json();
+    syncCsrf(data);
+    return { response, data };
+}
+
+function initMenuCardForms() {
+    const urls = window.GM_CART_URLS || {};
+
+    document.querySelectorAll('[data-menu-form]').forEach((form) => {
         const errorEl = form.querySelector('[data-form-error]');
-        const produkInput = form.querySelector('[data-hidden-produk]');
+        const addBtn = form.querySelector('[data-cart-add-btn]');
+        const btnMinus = form.querySelector('[data-stepper-minus]');
+        const btnPlus = form.querySelector('[data-stepper-plus]');
+        const menuId = form.querySelector('input[name="menu_id"]')?.value || '';
+        const catatanInput = form.querySelector('input[name="catatan"]');
+
+        let isBusy = false;
+
+        const setBusy = (busy) => {
+            isBusy = busy;
+            if (addBtn) addBtn.disabled = busy;
+            if (btnMinus) btnMinus.disabled = busy;
+            if (btnPlus) btnPlus.disabled = busy;
+        };
+
+        const showError = (msg) => {
+            if (!errorEl) return;
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        };
+
+        const clearError = () => {
+            if (errorEl) errorEl.classList.add('hidden');
+        };
 
         form.querySelectorAll('input[name="ukuran"]').forEach((radio) => {
             radio.addEventListener('change', () => {
-                if (radio.checked && hargaEl) {
-                    const harga = Number(radio.getAttribute('data-harga'));
-                    hargaEl.textContent = 'Rp' + harga.toLocaleString('id-ID');
-                }
-                if (errorEl) {
-                    errorEl.classList.add('hidden');
-                }
-            });
-        });
-
-        form.querySelectorAll('[data-qty-btn]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                if (!qtyInput) return;
-                const delta = Number(btn.getAttribute('data-qty-btn'));
-                const parsed = Number.parseInt(qtyInput.value, 10);
-                const saatIni = Number.isNaN(parsed) ? 0 : parsed;
-                const baru = Math.min(50, Math.max(0, saatIni + delta));
-                qtyInput.value = String(baru);
-                if (baru >= 1 && errorEl) {
-                    errorEl.classList.add('hidden');
-                }
+                clearError();
+                syncCardState(form);
             });
         });
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
+            if (isBusy) return;
 
-            const radioProduk = document.querySelector('input[name="pilihan_produk"]:checked');
-            if (radioProduk && produkInput) {
-                produkInput.value = String(radioProduk.value).trim();
+            const produkId = getActiveProdukId(form);
+            const ukuranRadio = form.querySelector('input[name="ukuran"]:checked');
+
+            if (!produkId) {
+                showError('Pilih Pisang Nugget atau Pisang Lumpia terlebih dahulu.');
+                return;
             }
-
-            const ukuranTerpilih = form.querySelector('input[name="ukuran"]:checked');
-            const produkTerisi = produkInput && String(produkInput.value).trim() !== '';
-            const jumlahDipilih = Number.parseInt(qtyInput?.value || '0', 10);
-
-            // Validasi ketat
-            if (!produkTerisi) {
-                if (errorEl) {
-                    errorEl.textContent = 'Pilih Pisang Nugget atau Pisang Lumpia terlebih dahulu di bagian atas.';
-                    errorEl.classList.remove('hidden');
-                }
+            if (!ukuranRadio) {
+                showError('Pilih ukuran Box M atau Box L terlebih dahulu.');
                 return;
             }
 
-            if (!ukuranTerpilih) {
-                if (errorEl) {
-                    errorEl.textContent = 'Pilih ukuran box (M atau L) sebelum menambah ke keranjang.';
-                    errorEl.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (jumlahDipilih < 1) {
-                if (errorEl) {
-                    errorEl.textContent = 'Pilih jumlah minimal 1 box sebelum menambah ke keranjang.';
-                    errorEl.classList.remove('hidden');
-                }
-                return;
-            }
-
-            if (errorEl) errorEl.classList.add('hidden');
-
-            const submitBtn = form.querySelector('button[type="submit"]');
-            if (submitBtn && submitBtn.disabled) return;
-
-            const teksAsli = submitBtn ? submitBtn.textContent : '';
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Menambahkan...';
-            }
+            clearError();
+            setBusy(true);
 
             try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    body: new FormData(form),
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json',
-                    },
+                const { response, data } = await postCartAction(urls.tambah || form.action, {
+                    produk_id: produkId,
+                    menu_id: menuId,
+                    ukuran: ukuranRadio.value,
+                    jumlah: 1,
+                    catatan: catatanInput ? catatanInput.value.trim() : '',
                 });
 
-                const data = await response.json();
-
-                if (data.csrf_token && data.csrf_hash) {
-                    document.querySelectorAll(`input[name="${data.csrf_token}"]`).forEach((el) => {
-                        el.value = data.csrf_hash;
-                    });
-                }
-
                 if (!response.ok || !data.ok) {
-                    if (errorEl) {
-                        errorEl.textContent = data.pesan || 'Gagal menambahkan menu ke keranjang.';
-                        errorEl.classList.remove('hidden');
-                    }
+                    showError(data.pesan || 'Gagal menambahkan menu ke keranjang.');
                     return;
                 }
 
-                const badge = document.getElementById('navbar-cart-count');
-                if (badge && typeof data.total_item !== 'undefined') {
-                    badge.textContent = String(data.total_item);
-                    badge.classList.toggle('hidden', Number(data.total_item) <= 0);
-                }
+                const comboKey = getComboKey(produkId, menuId, ukuranRadio.value);
+                cartState.map[comboKey] = {
+                    key: data.key,
+                    jumlah: Math.max(1, Number(data.jumlah || 1)),
+                };
 
-                const produkRadio = document.querySelector('input[name="pilihan_produk"]:checked');
-                const namaProduk = produkRadio ? (produkRadio.getAttribute('data-produk-nama') || '') : '';
-                const namaMenu = form.querySelector('h3')?.textContent?.trim() || '';
-                const jumlah = Number(qtyInput?.value || 1);
-                const hargaSatuan = Number(ukuranTerpilih.getAttribute('data-harga') || 0);
-                const subtotal = jumlah * hargaSatuan;
-
-                tampilkanModalKeranjang({
-                    ringkasan: `${jumlah}x ${namaProduk} ${namaMenu} (Box ${ukuranTerpilih.value})`.trim(),
-                    subtotal: 'Rp' + subtotal.toLocaleString('id-ID'),
-                    totalItem: `Total di keranjang: ${data.total_item} box`,
-                });
+                syncCardState(form);
+                updateCartBadge(data.total_item);
+                const namaMenu = form.querySelector('h3')?.textContent?.trim() || 'Item';
+                showToast(`${namaMenu} (Box ${ukuranRadio.value}) ditambahkan ke keranjang.`);
             } catch (err) {
-                if (errorEl) {
-                    errorEl.textContent = 'Koneksi terganggu. Silakan coba lagi.';
-                    errorEl.classList.remove('hidden');
-                }
+                showError('Koneksi terganggu. Silakan coba lagi.');
             } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = teksAsli;
-                }
+                setBusy(false);
             }
         });
+
+        if (btnPlus) {
+            btnPlus.addEventListener('click', async () => {
+                if (isBusy) return;
+                const produkId = getActiveProdukId(form);
+                const ukuranRadio = form.querySelector('input[name="ukuran"]:checked');
+                if (!produkId || !ukuranRadio) return;
+
+                const comboKey = getComboKey(produkId, menuId, ukuranRadio.value);
+                const entry = cartState.map[comboKey];
+                if (!entry || !entry.key) return;
+
+                const nextQty = Math.min(50, Number(entry.jumlah || 0) + 1);
+                clearError();
+                setBusy(true);
+
+                try {
+                    const { response, data } = await postCartAction(urls.ubah, {
+                        key: entry.key,
+                        jumlah: nextQty,
+                    });
+
+                    if (!response.ok || !data.ok) {
+                        showError(data.pesan || 'Gagal memperbarui jumlah.');
+                        return;
+                    }
+
+                    cartState.map[comboKey] = {
+                        key: data.key || entry.key,
+                        jumlah: Number(data.jumlah || nextQty),
+                    };
+
+                    syncCardState(form);
+                    updateCartBadge(data.total_item);
+                } catch (err) {
+                    showError('Koneksi terganggu. Silakan coba lagi.');
+                } finally {
+                    setBusy(false);
+                }
+            });
+        }
+
+        if (btnMinus) {
+            btnMinus.addEventListener('click', async () => {
+                if (isBusy) return;
+                const produkId = getActiveProdukId(form);
+                const ukuranRadio = form.querySelector('input[name="ukuran"]:checked');
+                if (!produkId || !ukuranRadio) return;
+
+                const comboKey = getComboKey(produkId, menuId, ukuranRadio.value);
+                const entry = cartState.map[comboKey];
+                if (!entry || !entry.key) return;
+
+                const nextQty = Number(entry.jumlah || 0) - 1;
+                clearError();
+                setBusy(true);
+
+                try {
+                    if (nextQty <= 0) {
+                        const { response, data } = await postCartAction(urls.hapus, {
+                            key: entry.key,
+                        });
+
+                        if (!response.ok || !data.ok) {
+                            showError(data.pesan || 'Gagal menghapus item.');
+                            return;
+                        }
+
+                        delete cartState.map[comboKey];
+                        syncCardState(form);
+                        updateCartBadge(data.total_item);
+                        showToast('Item dihapus dari keranjang.');
+                    } else {
+                        const { response, data } = await postCartAction(urls.ubah, {
+                            key: entry.key,
+                            jumlah: nextQty,
+                        });
+
+                        if (!response.ok || !data.ok) {
+                            showError(data.pesan || 'Gagal memperbarui jumlah.');
+                            return;
+                        }
+
+                        cartState.map[comboKey] = {
+                            key: data.key || entry.key,
+                            jumlah: Number(data.jumlah || nextQty),
+                        };
+                        syncCardState(form);
+                        updateCartBadge(data.total_item);
+                    }
+                } catch (err) {
+                    showError('Koneksi terganggu. Silakan coba lagi.');
+                } finally {
+                    setBusy(false);
+                }
+            });
+        }
     });
+
+    // Auto-select ukuran jika varian sudah ada di keranjang saat halaman dimuat ulang
+    syncAllMenuCards(true);
 }
 
 function tampilkanModalKeranjang(info) {
