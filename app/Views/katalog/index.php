@@ -78,10 +78,15 @@
     </div>
 </div>
 
-<!-- Daftar 4 Kelompok dengan Horizontal Scroll Strip -->
+<!-- Daftar 4 Kelompok dengan Carousel 2x2 (4 Menu per Slide) -->
 <section class="bg-[#FFF9EC] max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
     <?php foreach ($menuPerKelompok as $kelompok => $items): ?>
-        <?php $stripId = 'strip-' . strtolower($kelompok); ?>
+        <?php
+        $stripId     = 'strip-' . strtolower($kelompok);
+        $slides      = ! empty($items) ? array_chunk($items, 4) : [];
+        $totalSlides = count($slides);
+        $multiSlide  = $totalSlides > 1;
+        ?>
         <div id="kelompok-<?= esc(strtolower($kelompok)) ?>"
              data-kelompok-section="<?= esc($kelompok) ?>"
              class="space-y-4 scroll-mt-32">
@@ -93,22 +98,26 @@
                     <p class="text-xs sm:text-sm text-[#6B3F1D]"><?= count($items) ?> pilihan varian</p>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button type="button"
-                            data-scroll-target="<?= esc($stripId) ?>"
-                            data-scroll-dir="prev"
-                            aria-label="Geser kelompok <?= esc($kelompok) ?> ke kiri"
-                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold">
-                        &larr;
-                    </button>
-                    <button type="button"
-                            data-scroll-target="<?= esc($stripId) ?>"
-                            data-scroll-dir="next"
-                            aria-label="Geser kelompok <?= esc($kelompok) ?> ke kanan"
-                            class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold">
-                        &rarr;
-                    </button>
-                </div>
+                <?php if ($totalSlides > 0): ?>
+                    <div class="flex items-center gap-2">
+                        <button type="button"
+                                data-slide-target="<?= esc($stripId) ?>"
+                                data-slide-dir="prev"
+                                aria-label="Halaman sebelumnya kelompok <?= esc($kelompok) ?>"
+                                <?= ! $multiSlide ? 'disabled' : '' ?>
+                                class="inline-flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold transition-opacity <?= ! $multiSlide ? 'opacity-40 cursor-not-allowed' : '' ?>">
+                            &larr;
+                        </button>
+                        <button type="button"
+                                data-slide-target="<?= esc($stripId) ?>"
+                                data-slide-dir="next"
+                                aria-label="Halaman berikutnya kelompok <?= esc($kelompok) ?>"
+                                <?= ! $multiSlide ? 'disabled' : '' ?>
+                                class="inline-flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-xl border-2 border-[#E8D7B6] bg-[#FFF9EC] hover:bg-[#FFC21A]/20 text-[#3B1B0B] dark:bg-[#2B150A] dark:border dark:border-white/12 dark:text-white dark:hover:bg-[#3B1B0B] font-bold transition-opacity <?= ! $multiSlide ? 'opacity-40 cursor-not-allowed' : '' ?>">
+                            &rarr;
+                        </button>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <?php if (empty($items)): ?>
@@ -117,100 +126,127 @@
                 </p>
             <?php else: ?>
                 <div id="<?= esc($stripId) ?>"
-                     class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4">
-                    <?php foreach ($items as $item): ?>
-                        <article data-animate="card"
-                                 class="snap-start shrink-0 w-[80vw] max-w-[290px] sm:w-[275px] bg-white border border-[#E8D7B6] rounded-2xl overflow-hidden shadow-sm flex flex-col">
-                            <img src="<?= base_url($item['foto_path']) ?>"
-                                 alt="<?= esc($item['nama']) ?>"
-                                 width="400"
-                                 height="400"
-                                 loading="lazy"
-                                 decoding="async"
-                                 class="w-full aspect-square object-cover bg-[#5C2E11]">
-
-                            <form action="<?= site_url('keranjang/tambah') ?>"
-                                  method="post"
-                                  data-menu-form
-                                  class="p-4 flex-1 flex flex-col justify-between gap-3">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="produk_id" value="<?= esc((string) ($produkTerpilih ?? '')) ?>" data-hidden-produk>
-                                <input type="hidden" name="menu_id" value="<?= esc((string) $item['id']) ?>">
-
-                                <div class="space-y-2">
-                                    <h3 class="font-bold text-base text-[#3B1B0B] leading-snug"><?= esc($item['nama']) ?></h3>
-                                    <p class="text-sm font-bold text-[#881313] tabular-nums"
-                                       data-harga-display
-                                       data-harga-default="M Rp<?= number_format($item['harga_m'], 0, ',', '.') ?> | L Rp<?= number_format($item['harga_l'], 0, ',', '.') ?>">
-                                        M Rp<?= number_format($item['harga_m'], 0, ',', '.') ?> | L Rp<?= number_format($item['harga_l'], 0, ',', '.') ?>
-                                    </p>
-
-                                    <!-- Pilihan Ukuran M atau L (wajib dipilih, tidak auto-terpilih) -->
-                                    <div class="grid grid-cols-2 gap-2 pt-1">
-                                        <label class="flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg border-2 border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] text-xs sm:text-sm font-semibold text-[#3B1B0B]">
-                                            <input type="radio"
-                                                   name="ukuran"
-                                                   value="M"
-                                                   data-harga="<?= esc((string) $item['harga_m']) ?>"
-                                                   class="accent-[#881313]">
-                                            <span>Box M</span>
-                                        </label>
-                                        <label class="flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg border-2 border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] text-xs sm:text-sm font-semibold text-[#3B1B0B]">
-                                            <input type="radio"
-                                                   name="ukuran"
-                                                   value="L"
-                                                   data-harga="<?= esc((string) $item['harga_l']) ?>"
-                                                   class="accent-[#881313]">
-                                            <span>Box L</span>
-                                        </label>
+                     data-carousel-slider
+                     data-total-slides="<?= $totalSlides ?>"
+                     class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-4 no-scrollbar pb-1">
+                    <?php foreach ($slides as $slideIndex => $slideItems): ?>
+                        <div data-carousel-slide
+                             data-slide-index="<?= $slideIndex ?>"
+                             class="w-full shrink-0 snap-start grid grid-cols-2 grid-rows-2 gap-3 md:grid-cols-4 md:grid-rows-1 md:gap-4">
+                            <?php foreach ($slideItems as $item): ?>
+                                <article data-animate="card"
+                                         class="flex flex-col h-full bg-white border border-[#E8D7B6] rounded-xl md:rounded-2xl overflow-hidden shadow-sm">
+                                    <div class="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-t-xl bg-[#5C2E11]">
+                                        <img src="<?= base_url($item['foto_path']) ?>"
+                                             alt="<?= esc($item['nama']) ?>"
+                                             width="400"
+                                             height="300"
+                                             loading="lazy"
+                                             decoding="async"
+                                             class="w-full h-full object-cover object-center">
                                     </div>
-                                </div>
 
-                                <div class="space-y-2 pt-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-xs font-medium text-[#6B3F1D]">Jumlah:</span>
-                                        <div class="inline-flex items-center border-2 border-[#E8D7B6] dark:border dark:border-white/12 dark:bg-[#2B150A] dark:text-white rounded-xl overflow-hidden">
-                                            <button type="button"
-                                                    data-qty-btn="-1"
-                                                    aria-label="Kurangi jumlah <?= esc($item['nama']) ?>"
-                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
-                                                -
-                                            </button>
-                                            <input type="number"
-                                                   name="jumlah"
-                                                   value="0"
-                                                   min="0"
-                                                   max="50"
-                                                   readonly
-                                                   aria-label="Jumlah <?= esc($item['nama']) ?>"
-                                                   class="w-10 text-center text-sm font-bold text-[#3B1B0B] tabular-nums bg-transparent dark:!bg-transparent dark:text-white border-0 shadow-none outline-none focus:outline-none">
-                                            <button type="button"
-                                                    data-qty-btn="1"
-                                                    aria-label="Tambah jumlah <?= esc($item['nama']) ?>"
-                                                    class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
-                                                +
+                                    <form action="<?= site_url('keranjang/tambah') ?>"
+                                          method="post"
+                                          data-menu-form
+                                          class="p-2.5 md:p-3 flex-1 flex flex-col gap-1.5 md:gap-2">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="produk_id" value="<?= esc((string) ($produkTerpilih ?? '')) ?>" data-hidden-produk>
+                                        <input type="hidden" name="menu_id" value="<?= esc((string) $item['id']) ?>">
+
+                                        <div class="space-y-1.5">
+                                            <h3 title="<?= esc($item['nama']) ?>" class="text-xs md:text-sm font-semibold text-[#3B1B0B] truncate"><?= esc($item['nama']) ?></h3>
+                                            <p class="text-[11px] md:text-xs font-medium text-[#881313] tabular-nums"
+                                               data-harga-display
+                                               data-harga-default="M Rp<?= number_format($item['harga_m'], 0, ',', '.') ?> | L Rp<?= number_format($item['harga_l'], 0, ',', '.') ?>">
+                                                M Rp<?= number_format($item['harga_m'], 0, ',', '.') ?> | L Rp<?= number_format($item['harga_l'], 0, ',', '.') ?>
+                                            </p>
+
+                                            <!-- Pilihan Ukuran M atau L (wajib dipilih, tidak auto-terpilih) -->
+                                            <div class="grid grid-cols-2 gap-1.5 md:gap-2 pt-0.5">
+                                                <label class="flex items-center justify-center gap-1 py-1.5 px-1.5 text-[11px] md:text-xs rounded-lg border border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] font-semibold text-[#3B1B0B] dark:bg-[#1E0E06] dark:border-white/12 dark:text-white cursor-pointer">
+                                                    <input type="radio"
+                                                           name="ukuran"
+                                                           value="M"
+                                                           data-harga="<?= esc((string) $item['harga_m']) ?>"
+                                                           class="accent-[#881313] dark:accent-[#FFC21A]">
+                                                    <span>Box M</span>
+                                                </label>
+                                                <label class="flex items-center justify-center gap-1 py-1.5 px-1.5 text-[11px] md:text-xs rounded-lg border border-[#E8D7B6] bg-white hover:bg-[#FFF9EC] font-semibold text-[#3B1B0B] dark:bg-[#1E0E06] dark:border-white/12 dark:text-white cursor-pointer">
+                                                    <input type="radio"
+                                                           name="ukuran"
+                                                           value="L"
+                                                           data-harga="<?= esc((string) $item['harga_l']) ?>"
+                                                           class="accent-[#881313] dark:accent-[#FFC21A]">
+                                                    <span>Box L</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-1.5 md:space-y-2 mt-auto pt-1">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-[11px] md:text-xs font-medium text-[#6B3F1D]">Jumlah:</span>
+                                                <div class="inline-flex items-center border border-[#E8D7B6] dark:border-white/12 dark:bg-[#2B150A] dark:text-white rounded-lg overflow-hidden">
+                                                    <button type="button"
+                                                            data-qty-btn="-1"
+                                                            aria-label="Kurangi jumlah <?= esc($item['nama']) ?>"
+                                                            class="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-xs md:text-sm text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
+                                                        -
+                                                    </button>
+                                                    <input type="number"
+                                                           name="jumlah"
+                                                           value="0"
+                                                           min="0"
+                                                           max="50"
+                                                           readonly
+                                                           aria-label="Jumlah <?= esc($item['nama']) ?>"
+                                                           class="w-7 md:w-8 text-center text-xs md:text-sm font-bold text-[#3B1B0B] tabular-nums bg-transparent dark:!bg-transparent dark:text-white border-0 shadow-none outline-none focus:outline-none">
+                                                    <button type="button"
+                                                            data-qty-btn="1"
+                                                            aria-label="Tambah jumlah <?= esc($item['nama']) ?>"
+                                                            class="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-xs md:text-sm text-[#3B1B0B] dark:bg-transparent dark:text-white dark:hover:bg-[#3B1B0B]">
+                                                        +
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <input type="text"
+                                                   name="catatan"
+                                                   maxlength="150"
+                                                   placeholder="Catatan"
+                                                   aria-label="Catatan untuk <?= esc($item['nama']) ?>"
+                                                   class="w-full py-1.5 px-2.5 text-[11px] md:text-xs rounded-lg border border-[#E8D7B6] bg-[#FFF9EC] text-[#3B1B0B] placeholder:text-[#6B3F1D]/70 dark:bg-[#1E0E06] dark:border-white/12 dark:text-white dark:placeholder:text-white/70 focus:outline-2 focus:outline-[#881313] dark:focus:outline-[#FFC21A]">
+
+                                            <p data-form-error class="hidden text-[11px] font-semibold text-[#881313]"></p>
+
+                                            <button type="submit"
+                                                    class="w-full py-1.5 md:py-2 px-3 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 text-[#3B1B0B] font-semibold text-xs md:text-sm transition-colors">
+                                                Tambah ke Keranjang
                                             </button>
                                         </div>
-                                    </div>
-
-                                    <input type="text"
-                                           name="catatan"
-                                           maxlength="150"
-                                           placeholder="Catatan rasa/topping (opsional)"
-                                           aria-label="Catatan untuk <?= esc($item['nama']) ?>"
-                                           class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-xs text-[#3B1B0B] placeholder:text-[#6B3F1D]/70 dark:bg-[#1E0E06] dark:border-white/12 dark:text-white dark:placeholder:text-white/70 focus:outline-2 focus:outline-[#881313] dark:focus:outline-[#FFC21A]">
-
-                                    <p data-form-error class="hidden text-xs font-semibold text-[#881313]"></p>
-
-                                    <button type="submit"
-                                            class="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-[#FFC21A] hover:bg-[#FFC21A]/90 text-[#3B1B0B] font-bold text-sm transition-colors">
-                                        Tambah ke Keranjang
-                                    </button>
-                                </div>
-                            </form>
-                        </article>
+                                    </form>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
                     <?php endforeach; ?>
                 </div>
+
+                <?php if ($multiSlide): ?>
+                    <div class="flex items-center justify-center gap-3 pt-1" data-carousel-pager="<?= esc($stripId) ?>">
+                        <div class="flex items-center gap-1.5">
+                            <?php for ($i = 0; $i < $totalSlides; $i++): ?>
+                                <button type="button"
+                                        data-carousel-dot="<?= $i ?>"
+                                        aria-label="Halaman <?= $i + 1 ?> kelompok <?= esc($kelompok) ?>"
+                                        aria-current="<?= $i === 0 ? 'true' : 'false' ?>"
+                                        class="h-2 rounded-full transition-all <?= $i === 0 ? 'w-5 bg-[#881313] dark:bg-[#FFC21A]' : 'w-2 bg-[#3B1B0B]/25 dark:bg-white/25' ?>"></button>
+                            <?php endfor; ?>
+                        </div>
+                        <span data-carousel-label class="text-[11px] md:text-xs font-semibold text-[#6B3F1D] dark:text-white/70 tabular-nums">
+                            1 / <?= $totalSlides ?>
+                        </span>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     <?php endforeach; ?>

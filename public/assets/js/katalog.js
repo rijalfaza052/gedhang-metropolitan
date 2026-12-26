@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     initProdukSelector();
     initKelompokTabs();
+    initKelompokCarousels();
     initMenuCardForms();
 });
 
@@ -82,6 +83,14 @@ function initKelompokTabs() {
             const nama = sec.getAttribute('data-kelompok-section');
             const tampil = target === 'semua' || nama === target;
             sec.classList.toggle('hidden', !tampil);
+
+            if (tampil) {
+                const slider = sec.querySelector('[data-carousel-slider]');
+                if (slider) {
+                    slider.scrollLeft = 0;
+                    slider.dispatchEvent(new Event('carousel:sync'));
+                }
+            }
         });
 
         if (typeof ScrollTrigger !== 'undefined') {
@@ -93,6 +102,96 @@ function initKelompokTabs() {
         btn.addEventListener('click', () => {
             pilihKelompok(btn.getAttribute('data-filter-kelompok'));
         });
+    });
+}
+
+function initKelompokCarousels() {
+    document.querySelectorAll('[data-carousel-slider]').forEach((slider) => {
+        const sliderId = slider.id;
+        const slides = Array.from(slider.querySelectorAll('[data-carousel-slide]'));
+        const total = slides.length;
+        const btnPrev = document.querySelector(`[data-slide-target="${sliderId}"][data-slide-dir="prev"]`);
+        const btnNext = document.querySelector(`[data-slide-target="${sliderId}"][data-slide-dir="next"]`);
+        const pager = document.querySelector(`[data-carousel-pager="${sliderId}"]`);
+        const dots = pager ? Array.from(pager.querySelectorAll('[data-carousel-dot]')) : [];
+        const label = pager ? pager.querySelector('[data-carousel-label]') : null;
+
+        let activeIndex = 0;
+        let rafId = null;
+
+        const setArrowState = (btn, disabled) => {
+            if (!btn) return;
+            btn.disabled = disabled;
+            btn.classList.toggle('opacity-40', disabled);
+            btn.classList.toggle('cursor-not-allowed', disabled);
+        };
+
+        const detectActiveIndex = () => {
+            if (total <= 1 || !slides.length) return 0;
+            const currentLeft = slider.scrollLeft;
+            let closest = 0;
+            let minDist = Infinity;
+            slides.forEach((slide, idx) => {
+                const dist = Math.abs(slide.offsetLeft - currentLeft);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closest = idx;
+                }
+            });
+            return closest;
+        };
+
+        const syncUI = () => {
+            activeIndex = detectActiveIndex();
+            setArrowState(btnPrev, total <= 1 || activeIndex <= 0);
+            setArrowState(btnNext, total <= 1 || activeIndex >= total - 1);
+
+            if (label) {
+                label.textContent = `${activeIndex + 1} / ${total}`;
+            }
+
+            dots.forEach((dot, idx) => {
+                const isActive = idx === activeIndex;
+                dot.setAttribute('aria-current', String(isActive));
+                dot.classList.toggle('w-5', isActive);
+                dot.classList.toggle('bg-[#881313]', isActive);
+                dot.classList.toggle('dark:bg-[#FFC21A]', isActive);
+                dot.classList.toggle('w-2', !isActive);
+                dot.classList.toggle('bg-[#3B1B0B]/25', !isActive);
+                dot.classList.toggle('dark:bg-white/25', !isActive);
+            });
+        };
+
+        const goToSlide = (index) => {
+            if (total <= 1) return;
+            const clamped = Math.max(0, Math.min(total - 1, index));
+            const targetSlide = slides[clamped];
+            if (!targetSlide) return;
+            slider.scrollTo({ left: targetSlide.offsetLeft, behavior: 'smooth' });
+        };
+
+        if (btnPrev) {
+            btnPrev.addEventListener('click', () => goToSlide(activeIndex - 1));
+        }
+
+        if (btnNext) {
+            btnNext.addEventListener('click', () => goToSlide(activeIndex + 1));
+        }
+
+        dots.forEach((dot, idx) => {
+            dot.addEventListener('click', () => goToSlide(idx));
+        });
+
+        slider.addEventListener('scroll', () => {
+            if (rafId !== null) return;
+            rafId = window.requestAnimationFrame(() => {
+                syncUI();
+                rafId = null;
+            });
+        }, { passive: true });
+
+        slider.addEventListener('carousel:sync', syncUI);
+        syncUI();
     });
 }
 
