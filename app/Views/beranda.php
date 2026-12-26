@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <!-- Bagian 1: Hero Dark Cocoa dengan 3D Nugget Box Asli -->
-<section data-hero-section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center min-h-[500px] sm:min-h-[540px] md:min-h-[580px] lg:min-h-[620px]">
+<section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center min-h-[500px] sm:min-h-[540px] md:min-h-[580px] lg:min-h-[620px]">
     <!-- Background 3D Box Photo: Full-Bleed di Mobile, Porsi 72% Sisi Kanan di Desktop dengan Mask Transparan Tanpa Garis Sambungan -->
     <div class="hidden md:block absolute inset-y-0 right-0 w-[72%] pointer-events-none"
          aria-hidden="true"
@@ -13,8 +13,7 @@
              height="900"
              fetchpriority="high"
              decoding="async"
-             data-hero-parallax-img
-             class="w-full h-full object-cover object-center scale-[1.06] transition-transform duration-300 ease-out will-change-transform">
+             class="w-full h-full object-cover object-center">
     </div>
     <div class="md:hidden absolute inset-0 pointer-events-none" aria-hidden="true">
         <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"

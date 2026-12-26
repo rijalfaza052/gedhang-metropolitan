@@ -31,7 +31,7 @@
                 <div class="grid gap-3 sm:grid-cols-2 max-w-2xl">
                     <?php foreach ($daftarProduk as $produk): ?>
                         <?php $checked = ($produkTerpilih === $produk['id']); ?>
-                        <label class="flex items-center gap-3 p-3 rounded-2xl border-2 transition-colors min-h-[56px] <?= $checked ? 'border-[#881313] bg-[#FFC21A] dark:border-[#FFC21A] dark:bg-[#FFC21A]' : 'border-[#E8D7B6] bg-white dark:border-white/12 dark:bg-[#2B150A] hover:border-[#6B3F1D]' ?>"
+                        <label class="flex items-center gap-3 p-3 rounded-2xl border-2 bg-white dark:bg-[#2B150A] transition-colors min-h-[56px] <?= $checked ? 'border-[#881313] dark:border-[#FFC21A]' : 'border-[#E8D7B6] dark:border-white/12 hover:border-[#6B3F1D]' ?>"
                                data-produk-card>
                             <input type="radio"
                                    name="pilihan_produk"

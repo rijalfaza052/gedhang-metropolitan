@@ -57,7 +57,6 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
                 <a href="<?= site_url('menu') ?>" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Menu</a>
                 <a href="<?= site_url('monitoring-pesanan') ?>" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Monitoring</a>
                 <a href="<?= site_url('/') ?>#tentang-kami" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Tentang Kami</a>
-                <a href="<?= site_url('/') ?>#kontak" class="py-2 hover:text-white dark:hover:text-[#FFC21A] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded transition-colors">Kontak</a>
             </nav>
 
             <div class="flex items-center gap-2.5">
@@ -106,7 +105,6 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
                 <li><a href="<?= site_url('menu') ?>" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-white/10">Menu</a></li>
                 <li><a href="<?= site_url('monitoring-pesanan') ?>" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-white/10">Monitoring</a></li>
                 <li><a href="<?= site_url('/') ?>#tentang-kami" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-white/10">Tentang Kami</a></li>
-                <li><a href="<?= site_url('/') ?>#kontak" class="flex items-center min-h-[44px] px-3 rounded-lg hover:bg-white/10">Kontak</a></li>
             </ul>
         </nav>
     </header>

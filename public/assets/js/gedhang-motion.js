@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initLenisAndGsap();
-    initHeroMouseParallax();
     initWordReveal();
     initMotionCards();
     initHorizontalScrollButtons();
@@ -27,57 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
-
-function initHeroMouseParallax() {
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-
-    const hero = document.querySelector('[data-hero-section]');
-    const img = document.querySelector('[data-hero-parallax-img]');
-    if (!hero || !img) return;
-
-    const maxShiftX = 12;
-    const maxShiftY = 10;
-    let rafId = null;
-    let targetX = 0;
-    let targetY = 0;
-
-    const applyTransform = () => {
-        img.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0) scale(1.06)`;
-        rafId = null;
-    };
-
-    const schedule = (x, y) => {
-        targetX = x;
-        targetY = y;
-        if (rafId === null) {
-            rafId = window.requestAnimationFrame(applyTransform);
-        }
-    };
-
-    const reset = () => {
-        schedule(0, 0);
-    };
-
-    const handleMove = (event) => {
-        const rect = hero.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-
-        const localX = event.clientX - rect.left;
-        const halfWidth = rect.width / 2;
-
-        if (localX < halfWidth) {
-            reset();
-            return;
-        }
-
-        const normX = Math.max(-1, Math.min(1, ((localX - halfWidth) / halfWidth - 0.5) * 2));
-        const normY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
-        schedule(-normX * maxShiftX, -normY * maxShiftY);
-    };
-
-    hero.addEventListener('mousemove', handleMove, { passive: true });
-    hero.addEventListener('mouseleave', reset, { passive: true });
-}
 
 function initStickyHeader() {
     const header = document.getElementById('site-header');
