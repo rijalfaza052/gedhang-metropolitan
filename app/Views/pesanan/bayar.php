@@ -27,7 +27,7 @@ $sudahDibayar = ! in_array($pesanan['status'], [
                 </div>
                 <div>
                     <p class="text-xs text-[#6B3F1D]">Pengambilan</p>
-                    <p class="font-bold text-[#3B1B0B]"><?= $pesanan['cara_ambil'] === 'gosend' ? 'Diantar GoSend' : 'Ambil di Tempat' ?></p>
+                    <p class="font-bold text-[#3B1B0B]">Ambil di Tempat</p>
                 </div>
             </div>
 

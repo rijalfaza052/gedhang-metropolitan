@@ -44,12 +44,17 @@ class Pesanan extends BaseController
 
     public function bayar(string $kode): string|RedirectResponse
     {
+        $riwayatService = new \App\Services\RiwayatService();
+        if (! $riwayatService->milikiKode($kode)) {
+            throw PageNotFoundException::forPageNotFound('Pesanan tidak ditemukan.');
+        }
+
         $pesanan = $this->pesananModel->cariDenganKode($kode);
         if (! $pesanan) {
             throw PageNotFoundException::forPageNotFound('Pesanan tidak ditemukan.');
         }
 
-        (new \App\Services\RiwayatService())->simpanKeMonitoring((string) $pesanan['kode']);
+        $riwayatService->simpanKeMonitoring((string) $pesanan['kode']);
 
         $midtransService = new MidtransService();
         $pesanan         = $midtransService->sinkronkanPesanan($pesanan);
@@ -89,6 +94,11 @@ class Pesanan extends BaseController
 
     public function status(string $kode): ResponseInterface
     {
+        $riwayatService = new \App\Services\RiwayatService();
+        if (! $riwayatService->milikiKode($kode)) {
+            return $this->response->setStatusCode(404)->setJSON(['ok' => false]);
+        }
+
         $pesanan = $this->pesananModel->cariDenganKode($kode);
         if (! $pesanan) {
             return $this->response->setStatusCode(404)->setJSON(['ok' => false]);

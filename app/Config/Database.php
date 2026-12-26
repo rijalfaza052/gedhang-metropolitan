@@ -200,5 +200,9 @@ class Database extends Config
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
+
+        if (ENVIRONMENT === 'production') {
+            $this->default['DBDebug'] = false;
+        }
     }
 }

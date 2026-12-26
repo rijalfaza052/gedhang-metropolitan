@@ -9,8 +9,9 @@ use App\Models\ProdukModel;
 
 class CartService
 {
-    public const SESSION_KEY  = 'keranjang';
-    public const MAKS_PER_ITEM = 50;
+    public const SESSION_KEY      = 'keranjang';
+    public const MAKS_PER_ITEM    = 50;
+    public const MAKS_ITEM_BERBEDA = 25;
 
     private ProdukModel $produkModel;
     private MenuModel $menuModel;
@@ -77,6 +78,10 @@ class CartService
         $key           = $this->hitungKey($produkId, $menuId, $ukuran, $catatanBersih);
 
         $keranjang = session()->get(self::SESSION_KEY) ?? [];
+
+        if (! isset($keranjang[$key]) && count($keranjang) >= self::MAKS_ITEM_BERBEDA) {
+            return ['ok' => false, 'pesan' => 'Maksimal ' . self::MAKS_ITEM_BERBEDA . ' jenis varian berbeda dalam satu pesanan.'];
+        }
 
         if (isset($keranjang[$key])) {
             $jumlahBaru = min(self::MAKS_PER_ITEM, (int) $keranjang[$key]['jumlah'] + $jumlah);

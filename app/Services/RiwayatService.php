@@ -29,9 +29,12 @@ class RiwayatService
 
         $json = json_encode($daftar);
         if ($json !== false) {
+            $payload   = base64_encode($json);
+            $signature = hash_hmac('sha256', $payload, $this->kunciCookie());
+
             service('response')->setCookie([
                 'name'     => self::COOKIE_NAME,
-                'value'    => $json,
+                'value'    => $payload . '.' . $signature,
                 'expire'   => self::MASA_COOKIE,
                 'path'     => '/',
                 'httponly' => true,
@@ -55,14 +58,16 @@ class RiwayatService
         $dariSession = is_array($dariSession) ? $dariSession : [];
 
         $dariCookie = [];
-        foreach ([self::COOKIE_NAME, 'gm_riwayat_pesanan'] as $cookieKey) {
-            $rawCookie = (string) (service('request')->getCookie($cookieKey) ?? '');
-            if ($rawCookie === '') {
-                continue;
-            }
-            $decoded = json_decode($rawCookie, true);
-            if (is_array($decoded)) {
-                $dariCookie = array_merge($dariCookie, $decoded);
+        $rawCookie  = (string) (service('request')->getCookie(self::COOKIE_NAME) ?? '');
+        if ($rawCookie !== '' && str_contains($rawCookie, '.')) {
+            [$payload, $signature] = explode('.', $rawCookie, 2);
+            $expected = hash_hmac('sha256', $payload, $this->kunciCookie());
+            if ($payload !== '' && $signature !== '' && hash_equals($expected, $signature)) {
+                $json    = base64_decode($payload, true);
+                $decoded = is_string($json) ? json_decode($json, true) : null;
+                if (is_array($decoded)) {
+                    $dariCookie = $decoded;
+                }
             }
         }
 
@@ -83,6 +88,28 @@ class RiwayatService
         return $gabungan;
     }
 
+    public function milikiKode(string $kode): bool
+    {
+        $kode = strtoupper(trim($kode));
+
+        return $this->formatKodeValid($kode) && in_array($kode, $this->ambilDaftarKode(), true);
+    }
+
+    private function kunciCookie(): string
+    {
+        $encKey = (string) env('encryption.key', '');
+        if ($encKey !== '') {
+            return $encKey;
+        }
+
+        return hash(
+            'sha256',
+            (string) env('MIDTRANS_SERVER_KEY', '')
+            . '|' . (string) env('database.default.password', '')
+            . '|' . APPPATH
+        );
+    }
+
     public function formatKodeValid(string $kode): bool
     {
         return (bool) preg_match('/^GM-\d{8}-[A-Z0-9]{4,8}$/', strtoupper(trim($kode)));
@@ -93,54 +120,65 @@ class RiwayatService
      *
      * @return array{label: string, badge_class: string, metode_label: string, is_delivery: bool, aksi: string}
      */
-    public function mappingStatus(string $status, string $caraAmbil): array
+    public function mappingStatus(string $status, string $caraAmbil = 'ambil'): array
     {
-        $isDelivery  = strtolower(trim($caraAmbil)) === 'gosend';
-        $metodeLabel = $isDelivery ? 'Delivery' : 'Ambil di Tempat';
+        $metodeLabel = 'Ambil di Tempat';
 
         return match ($status) {
             PesananModel::STATUS_MENUNGGU => [
                 'label'        => 'Menunggu Pembayaran',
                 'badge_class'  => 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/40',
                 'metode_label' => $metodeLabel,
-                'is_delivery'  => $isDelivery,
+                'is_delivery'  => false,
+                'progress'     => 20,
+                'selesai'      => false,
                 'aksi'         => 'bayar',
             ],
             PesananModel::STATUS_DIBAYAR,
             PesananModel::STATUS_DIPROSES => [
-                'label'        => 'Diproses / Dikerjakan',
+                'label'        => 'LUNAS / Diproses',
                 'badge_class'  => 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-400/40',
                 'metode_label' => $metodeLabel,
-                'is_delivery'  => $isDelivery,
+                'is_delivery'  => false,
+                'progress'     => 55,
+                'selesai'      => false,
                 'aksi'         => 'struk',
             ],
             PesananModel::STATUS_SIAP,
             PesananModel::STATUS_DIKIRIM => [
-                'label'        => $isDelivery ? 'Sedang Diantar' : 'Siap Diambil',
+                'label'        => 'Siap Diambil',
                 'badge_class'  => 'bg-purple-100 text-purple-900 border border-purple-300 dark:bg-purple-500/20 dark:text-purple-200 dark:border-purple-400/40',
                 'metode_label' => $metodeLabel,
-                'is_delivery'  => $isDelivery,
+                'is_delivery'  => false,
+                'progress'     => 85,
+                'selesai'      => false,
                 'aksi'         => 'struk',
             ],
             PesananModel::STATUS_SELESAI => [
-                'label'        => $isDelivery ? 'Sudah Diterima / Selesai' : 'Sudah Diambil / Selesai',
+                'label'        => 'Sudah Diambil / Selesai',
                 'badge_class'  => 'bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/40',
                 'metode_label' => $metodeLabel,
-                'is_delivery'  => $isDelivery,
+                'is_delivery'  => false,
+                'progress'     => 100,
+                'selesai'      => true,
                 'aksi'         => 'struk',
             ],
             PesananModel::STATUS_BATAL => [
                 'label'        => 'Dibatalkan',
                 'badge_class'  => 'bg-rose-100 text-rose-900 border border-rose-300 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-400/40',
                 'metode_label' => $metodeLabel,
-                'is_delivery'  => $isDelivery,
+                'is_delivery'  => false,
+                'progress'     => 0,
+                'selesai'      => true,
                 'aksi'         => 'struk',
             ],
             default => [
                 'label'        => $status,
                 'badge_class'  => 'bg-stone-100 text-stone-800 border border-stone-300 dark:bg-white/10 dark:text-white dark:border-white/20',
                 'metode_label' => $metodeLabel,
-                'is_delivery'  => $isDelivery,
+                'is_delivery'  => false,
+                'progress'     => 25,
+                'selesai'      => false,
                 'aksi'         => 'struk',
             ],
         };

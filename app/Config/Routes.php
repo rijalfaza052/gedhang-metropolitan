@@ -10,21 +10,23 @@ $routes->get('/menu/(:segment)', 'Katalog::produk/$1');
 
 $routes->get('/keranjang', 'Keranjang::index');
 $routes->post('/keranjang/tambah', 'Keranjang::tambah', ['filter' => 'throttle']);
-$routes->post('/keranjang/ubah', 'Keranjang::ubah');
-$routes->post('/keranjang/hapus', 'Keranjang::hapus');
+$routes->post('/keranjang/ubah', 'Keranjang::ubah', ['filter' => 'throttle']);
+$routes->post('/keranjang/hapus', 'Keranjang::hapus', ['filter' => 'throttle']);
 $routes->post('/pesanan', 'Pesanan::buat', ['filter' => 'throttle']);
-$routes->get('/pesanan/(:segment)/bayar', 'Pesanan::bayar/$1');
-$routes->get('/pesanan/(:segment)/status', 'Pesanan::status/$1');
+$routes->get('/pesanan/(:segment)/bayar', 'Pesanan::bayar/$1', ['filter' => 'throttle:20,60']);
+$routes->get('/pesanan/(:segment)/status', 'Pesanan::status/$1', ['filter' => 'throttle:30,60']);
 $routes->post('/webhook/midtrans', 'Webhook::midtrans');
 $routes->get('/struk/(:segment)', 'Struk::index/$1');
 $routes->get('/monitoring-pesanan', 'Riwayat::index');
+$routes->get('/monitoring-pesanan/polling', 'Riwayat::polling');
 $routes->addRedirect('/riwayat-pesanan', 'monitoring-pesanan', 301);
 $routes->get('/admin/login', 'Admin\Auth::login');
-$routes->post('/admin/login', 'Admin\Auth::prosesLogin', ['filter' => 'throttle']);
+$routes->post('/admin/login', 'Admin\Auth::prosesLogin', ['filter' => 'throttle:5,60']);
 $routes->post('/admin/logout', 'Admin\Auth::logout');
 $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->get('/', 'Admin\Dashboard::index');
     $routes->get('pesanan', 'Admin\PesananAdmin::index');
+    $routes->get('pesanan/polling', 'Admin\PesananAdmin::polling');
     $routes->get('pesanan/(:num)', 'Admin\PesananAdmin::detail/$1');
     $routes->post('pesanan/(:num)/status', 'Admin\PesananAdmin::ubahStatus/$1');
     $routes->post('pesanan/(:num)/ongkir', 'Admin\PesananAdmin::simpanOngkir/$1');

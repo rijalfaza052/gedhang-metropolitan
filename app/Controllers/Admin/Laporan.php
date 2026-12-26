@@ -51,15 +51,23 @@ class Laporan extends BaseController
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, ['Kode', 'Tanggal', 'Nama Pemesan', 'Pengambilan', 'Kontak & Alamat', 'Total (Rp)', 'Status']);
 
+        $netralkanCsv = static function (string $nilai): string {
+            if ($nilai !== '' && str_contains("=+-@\t\r", $nilai[0])) {
+                return "'" . $nilai;
+            }
+
+            return $nilai;
+        };
+
         foreach ($rows as $row) {
             fputcsv($handle, [
-                $row['kode'],
-                $row['dibuat_pada'],
-                $row['nama_pemesan'],
-                $row['cara_ambil'],
-                $row['alamat_kirim'] ?? '',
-                $row['total'],
-                $row['status'],
+                $netralkanCsv((string) $row['kode']),
+                $netralkanCsv((string) $row['dibuat_pada']),
+                $netralkanCsv((string) $row['nama_pemesan']),
+                $netralkanCsv('Ambil di Tempat'),
+                $netralkanCsv((string) ($row['alamat_kirim'] ?? '')),
+                (int) $row['total'],
+                $netralkanCsv((string) $row['status']),
             ]);
         }
 
@@ -69,6 +77,7 @@ class Laporan extends BaseController
 
         return $this->response
             ->setHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
             ->setHeader('Content-Disposition', 'attachment; filename="dataset-pembeli-gedhang-metropolitan.csv"')
             ->setBody($csv);
     }

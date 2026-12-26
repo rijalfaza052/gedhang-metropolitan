@@ -14,9 +14,20 @@
                 Admin Gedhang Metropolitan
             </a>
 
+            <?php
+            $badgePesananBaru = isset($jumlahPesananBaru)
+                ? (int) $jumlahPesananBaru
+                : (new \App\Models\PesananModel())->where('status', \App\Models\PesananModel::STATUS_DIBAYAR)->countAllResults();
+            ?>
             <nav aria-label="Menu Admin" class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold">
                 <a href="<?= site_url('admin') ?>" class="px-2.5 py-2 rounded-lg hover:bg-[#5C2E11]">Dashboard</a>
-                <a href="<?= site_url('admin/pesanan') ?>" class="px-2.5 py-2 rounded-lg hover:bg-[#5C2E11]">Pesanan</a>
+                <a href="<?= site_url('admin/pesanan') ?>" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg hover:bg-[#5C2E11]">
+                    <span>Pesanan</span>
+                    <span id="admin-nav-order-badge"
+                          class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#881313] text-white text-[11px] font-bold tabular-nums <?= $badgePesananBaru > 0 ? '' : 'hidden' ?>">
+                        <?= $badgePesananBaru ?>
+                    </span>
+                </a>
                 <a href="<?= site_url('admin/menu') ?>" class="px-2.5 py-2 rounded-lg hover:bg-[#5C2E11]">Menu</a>
                 <a href="<?= site_url('admin/pengaturan') ?>" class="px-2.5 py-2 rounded-lg hover:bg-[#5C2E11]">Pengaturan</a>
                 <a href="<?= site_url('admin/laporan') ?>" class="px-2.5 py-2 rounded-lg hover:bg-[#5C2E11]">Laporan</a>

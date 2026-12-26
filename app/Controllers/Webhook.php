@@ -37,33 +37,58 @@ class Webhook extends BaseController
             return $this->response->setStatusCode(404)->setJSON(['ok' => false, 'pesan' => 'Pesanan tidak ditemukan']);
         }
 
-        // Idempotent: abaikan webhook duplikat jika pesanan sudah dibayar/selesai
-        if (in_array($pesanan['status'], [PesananModel::STATUS_DIBAYAR, PesananModel::STATUS_SELESAI], true)) {
+        // Idempotent & state-machine guard: hanya izinkan transisi dari status Menunggu Pembayaran
+        if ($pesanan['status'] !== PesananModel::STATUS_MENUNGGU) {
             return $this->response->setStatusCode(200)->setJSON(['ok' => true, 'pesan' => 'Sudah terproses']);
         }
 
-        $pembayaranModel = new PembayaranModel();
-        $sudahAda        = $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id']);
+        $fraudStatus = (string) ($payload['fraud_status'] ?? '');
+        $currency    = strtoupper((string) ($payload['currency'] ?? 'IDR'));
+        $db          = \Config\Database::connect();
 
         if (in_array($trxStatus, ['settlement', 'capture'], true)) {
-            $pesananModel->update($pesanan['id'], ['status' => PesananModel::STATUS_DIBAYAR]);
+            $grossInt = (int) round((float) $grossAmount);
+            if ($grossInt !== (int) $pesanan['total'] || ($currency !== '' && $currency !== 'IDR')) {
+                log_message('warning', 'Webhook Midtrans nominal/currency tidak cocok untuk {kode}', ['kode' => $orderId]);
 
-            $dataBayar = [
-                'pesanan_id'           => (int) $pesanan['id'],
-                'id_transaksi_gateway' => $trxId !== '' ? $trxId : null,
-                'metode'               => $paymentType,
-                'jumlah'               => (int) $pesanan['total'],
-                'status'               => 'Lunas',
-                'dibayar_pada'         => date('Y-m-d H:i:s'),
-            ];
-
-            if ($sudahAda) {
-                $pembayaranModel->update($sudahAda['id'], $dataBayar);
-            } else {
-                $pembayaranModel->insert($dataBayar);
+                return $this->response->setStatusCode(400)->setJSON(['ok' => false, 'pesan' => 'Nominal tidak sesuai']);
             }
+
+            if ($trxStatus === 'capture' && $fraudStatus !== '' && $fraudStatus !== 'accept') {
+                return $this->response->setStatusCode(200)->setJSON(['ok' => true, 'pesan' => 'Menunggu review fraud']);
+            }
+
+            $pembayaranModel = new PembayaranModel();
+
+            $db->transStart();
+            $db->table('pesanan')
+                ->where('id', (int) $pesanan['id'])
+                ->where('status', PesananModel::STATUS_MENUNGGU)
+                ->update(['status' => PesananModel::STATUS_DIBAYAR]);
+
+            if ($db->affectedRows() === 1) {
+                $sudahAda  = $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id']);
+                $dataBayar = [
+                    'pesanan_id'           => (int) $pesanan['id'],
+                    'id_transaksi_gateway' => $trxId !== '' ? $trxId : null,
+                    'metode'               => $paymentType,
+                    'jumlah'               => (int) $pesanan['total'],
+                    'status'               => 'Lunas',
+                    'dibayar_pada'         => date('Y-m-d H:i:s'),
+                ];
+
+                if ($sudahAda) {
+                    $pembayaranModel->update($sudahAda['id'], $dataBayar);
+                } else {
+                    $pembayaranModel->insert($dataBayar);
+                }
+            }
+            $db->transComplete();
         } elseif (in_array($trxStatus, ['expire', 'cancel', 'deny'], true)) {
-            $pesananModel->update($pesanan['id'], ['status' => PesananModel::STATUS_BATAL]);
+            $db->table('pesanan')
+                ->where('id', (int) $pesanan['id'])
+                ->where('status', PesananModel::STATUS_MENUNGGU)
+                ->update(['status' => PesananModel::STATUS_BATAL]);
         }
 
         return $this->response->setStatusCode(200)->setJSON(['ok' => true]);

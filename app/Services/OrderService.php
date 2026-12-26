@@ -52,35 +52,19 @@ class OrderService
 
         $namaPemesan = trim((string) ($input['nama_pemesan'] ?? ''));
         $noHp        = trim((string) ($input['no_hp'] ?? ''));
-        $caraAmbil   = trim((string) ($input['metode_pengambilan'] ?? 'ambil'));
-        $alamat      = trim((string) ($input['alamat_kirim'] ?? ''));
-        $patokan     = trim((string) ($input['patokan'] ?? ''));
+        $caraAmbil   = 'ambil';
         $catatan     = trim((string) ($input['catatan'] ?? ''));
 
         if ($namaPemesan === '' || $noHp === '') {
             return ['ok' => false, 'pesan' => 'Nama pemesan dan nomor WhatsApp wajib diisi.'];
         }
 
-        if (! in_array($caraAmbil, ['ambil', 'gosend'], true)) {
-            return ['ok' => false, 'pesan' => 'Metode pengambilan tidak valid.'];
-        }
-
-        if ($caraAmbil === 'gosend' && $alamat === '') {
-            return ['ok' => false, 'pesan' => 'Alamat lengkap wajib diisi jika memilih Diantar GoSend.'];
-        }
-
         $barisInfo = ['WA: ' . $noHp];
-        if ($caraAmbil === 'gosend') {
-            $barisInfo[] = 'Alamat: ' . $alamat;
-            if ($patokan !== '') {
-                $barisInfo[] = 'Patokan: ' . $patokan;
-            }
-        }
         if ($catatan !== '') {
             $barisInfo[] = 'Catatan: ' . $catatan;
         }
 
-        $kode       = 'GM-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
+        $kode       = 'GM-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
         $tokenStruk = bin2hex(random_bytes(24));
 
         $db = Database::connect();

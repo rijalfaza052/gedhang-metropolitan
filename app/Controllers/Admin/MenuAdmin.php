@@ -153,14 +153,19 @@ class MenuAdmin extends BaseController
         $namaMenu = $menu['nama'];
 
         try {
-            // Hapus foto menu jika ada di folder uploads/menu/
             $fotoUrl = (string) ($menu['foto_url'] ?? '');
-            if ($fotoUrl !== '' && str_starts_with($fotoUrl, self::FOLDER_UPLOAD . '/') && is_file(FCPATH . $fotoUrl)) {
-                @unlink(FCPATH . $fotoUrl);
-            }
 
-            // Hapus menu dari database
+            // Hapus menu dari database terlebih dahulu sebelum menghapus file gambar
             $menuModel->delete($id);
+
+            // Hapus foto menu hanya setelah delete DB sukses
+            if ($fotoUrl !== '' && str_starts_with($fotoUrl, self::FOLDER_UPLOAD . '/') && ! str_contains($fotoUrl, '..')) {
+                $baseReal = realpath(FCPATH . self::FOLDER_UPLOAD);
+                $fileReal = realpath(FCPATH . $fotoUrl);
+                if ($baseReal !== false && $fileReal !== false && str_starts_with($fileReal, $baseReal . DIRECTORY_SEPARATOR) && is_file($fileReal)) {
+                    @unlink($fileReal);
+                }
+            }
 
             // Invalidate cache
             cache()->delete('gm_beranda_data');
@@ -214,7 +219,19 @@ class MenuAdmin extends BaseController
 
         try {
             $infoGambar = @getimagesize($sumberTemp);
-            $lebarAsli  = is_array($infoGambar) ? (int) ($infoGambar[0] ?? 0) : 0;
+            if (! is_array($infoGambar)) {
+                return ['ok' => false, 'pesan' => 'File yang diunggah bukan gambar valid.'];
+            }
+
+            $tipeGambar = (int) ($infoGambar[2] ?? 0);
+            $lebarAsli  = (int) ($infoGambar[0] ?? 0);
+            $tinggiAsli = (int) ($infoGambar[1] ?? 0);
+            if (! in_array($tipeGambar, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+                return ['ok' => false, 'pesan' => 'Format gambar tidak valid. Gunakan JPG, PNG, atau WebP.'];
+            }
+            if ($lebarAsli < 1 || $tinggiAsli < 1 || $lebarAsli > 4096 || $tinggiAsli > 4096) {
+                return ['ok' => false, 'pesan' => 'Dimensi gambar terlalu besar (maksimal 4096×4096 piksel).'];
+            }
 
             $image = \Config\Services::image($handler)->withFile($sumberTemp);
             if ($lebarAsli > 800) {

@@ -156,43 +156,13 @@
                                    class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm text-[#3B1B0B] focus:outline-2 focus:outline-[#881313]">
                         </div>
 
-                        <fieldset class="space-y-2">
-                            <legend class="text-sm font-semibold text-[#3B1B0B]">Metode Pengambilan <span class="text-[#881313]">*</span></legend>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] dark:bg-[#2B150A] dark:border-[#FFC21A] dark:text-white cursor-pointer">
-                                    <input type="radio" name="metode_pengambilan" value="ambil" checked class="accent-[#881313] dark:accent-[#FFC21A]">
-                                    <span>Ambil Sendiri</span>
-                                </label>
-                                <label class="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm font-semibold text-[#3B1B0B] dark:bg-[#1E0E06] dark:border-white/12 dark:text-white/70 cursor-pointer">
-                                    <input type="radio" name="metode_pengambilan" value="gosend" class="accent-[#881313] dark:accent-[#FFC21A]">
-                                    <span>Diantar GoSend</span>
-                                </label>
-                            </div>
-                        </fieldset>
+                        <input type="hidden" name="metode_pengambilan" value="ambil">
 
-                        <div data-alamat-gosend class="hidden space-y-3 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] p-3.5">
-                            <div>
-                                <label for="alamat_kirim" class="block text-sm font-semibold text-[#3B1B0B] mb-1">
-                                    Alamat Lengkap Pengantaran <span class="text-[#881313]">*</span>
-                                </label>
-                                <textarea id="alamat_kirim"
-                                          name="alamat_kirim"
-                                          rows="2"
-                                          placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan"
-                                          class="w-full px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-white text-sm text-[#3B1B0B] focus:outline-2 focus:outline-[#881313]"><?= esc(old('alamat_kirim', '')) ?></textarea>
-                            </div>
-                            <div>
-                                <label for="patokan" class="block text-sm font-semibold text-[#3B1B0B] mb-1">
-                                    Patokan Lokasi
-                                </label>
-                                <input type="text"
-                                       id="patokan"
-                                       name="patokan"
-                                       maxlength="150"
-                                       placeholder="Contoh: Sebelah masjid / pagar hitam"
-                                       value="<?= esc(old('patokan', '')) ?>"
-                                       class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-white text-sm text-[#3B1B0B] focus:outline-2 focus:outline-[#881313]">
-                            </div>
+                        <div class="rounded-xl border border-[#E8D7B6] dark:border-white/12 bg-[#FFF9EC] dark:bg-[#1E0E06] px-3.5 py-3 flex items-center justify-between gap-2 text-sm">
+                            <span class="font-semibold text-[#6B3F1D] dark:text-white/70">Metode Pengambilan</span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#FFC21A]/25 text-[#3B1B0B] dark:text-[#FFC21A] font-bold text-xs">
+                                Ambil di Tempat
+                            </span>
                         </div>
 
                         <div>

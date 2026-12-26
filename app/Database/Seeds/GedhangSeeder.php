@@ -99,13 +99,28 @@ class GedhangSeeder extends Seeder
 
     private function seedAdmin(): void
     {
+        if (ENVIRONMENT === 'production') {
+            echo "[SKIP] seedAdmin() dilewati pada environment production.\n";
+
+            return;
+        }
+
         if ($this->db->table('admin')->countAllResults() > 0) {
             return;
         }
 
+        $username = trim((string) env('ADMIN_DEFAULT_USERNAME', 'admin'));
+        $password = (string) env('ADMIN_DEFAULT_PASSWORD', '');
+
+        if ($username === '' || strlen($password) < 8) {
+            echo "[SKIP] Set ADMIN_DEFAULT_USERNAME dan ADMIN_DEFAULT_PASSWORD (minimal 8 karakter) di .env untuk membuat akun admin awal.\n";
+
+            return;
+        }
+
         $this->db->table('admin')->insert([
-            'username'      => 'admin',
-            'password_hash' => password_hash('gedhang123', PASSWORD_DEFAULT),
+            'username'      => $username,
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
         ]);
     }
 }

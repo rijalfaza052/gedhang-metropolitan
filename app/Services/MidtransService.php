@@ -83,8 +83,9 @@ class MidtransService
                     ],
                     'json'        => $payload,
                     'http_errors' => false,
-                    // Saat rilis produksi, pastikan MIDTRANS_IS_PRODUCTION=true agar verifikasi SSL selalu aktif.
-                    'verify'      => $this->isProduction,
+                    // Verifikasi SSL selalu aktif secara default (termasuk Sandbox).
+                    // Hanya dapat dimatikan secara eksplisit di environment non-produksi via MIDTRANS_SSL_VERIFY=false.
+                    'verify'      => $this->sslVerifyAktif(),
                     'timeout'     => 8,
                 ]);
 
@@ -129,9 +130,26 @@ class MidtransService
 
     public function verifikasiSignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool
     {
+        if (
+            $this->serverKey === ''
+            || str_contains($this->serverKey, 'ISI_SERVER_KEY')
+            || $signatureKey === ''
+        ) {
+            return false;
+        }
+
         $expected = hash('sha512', $orderId . $statusCode . $grossAmount . $this->serverKey);
 
         return hash_equals($expected, $signatureKey);
+    }
+
+    private function sslVerifyAktif(): bool
+    {
+        if ($this->isProduction) {
+            return true;
+        }
+
+        return filter_var(env('MIDTRANS_SSL_VERIFY', true), FILTER_VALIDATE_BOOLEAN);
     }
 
     public function cekStatusTransaksi(string $orderId): array
@@ -140,9 +158,10 @@ class MidtransService
             return ['ok' => false, 'lunas' => false];
         }
 
+        $orderIdEncoded = rawurlencode($orderId);
         $endpoint = $this->isProduction
-            ? "https://api.midtrans.com/v2/{$orderId}/status"
-            : "https://api.sandbox.midtrans.com/v2/{$orderId}/status";
+            ? "https://api.midtrans.com/v2/{$orderIdEncoded}/status"
+            : "https://api.sandbox.midtrans.com/v2/{$orderIdEncoded}/status";
 
         try {
             $client   = Services::curlrequest();
@@ -152,18 +171,25 @@ class MidtransService
                     'Authorization' => 'Basic ' . base64_encode($this->serverKey . ':'),
                 ],
                 'http_errors' => false,
-                'verify'      => $this->isProduction,
+                'verify'      => $this->sslVerifyAktif(),
                 'timeout'     => 10,
             ]);
 
-            $body      = json_decode((string) $response->getBody(), true);
-            $trxStatus = (string) ($body['transaction_status'] ?? '');
-            $lunas     = in_array($trxStatus, ['settlement', 'capture'], true);
+            $body        = json_decode((string) $response->getBody(), true);
+            $trxStatus   = (string) ($body['transaction_status'] ?? '');
+            $fraudStatus = (string) ($body['fraud_status'] ?? '');
+            $grossAmount = (string) ($body['gross_amount'] ?? '');
+            $currency    = strtoupper((string) ($body['currency'] ?? 'IDR'));
+            $captureOk   = $trxStatus !== 'capture' || $fraudStatus === '' || $fraudStatus === 'accept';
+            $lunas       = in_array($trxStatus, ['settlement', 'capture'], true) && $captureOk;
 
             return [
                 'ok'                 => $response->getStatusCode() === 200,
                 'lunas'              => $lunas,
                 'transaction_status' => $trxStatus,
+                'fraud_status'       => $fraudStatus,
+                'gross_amount'       => $grossAmount,
+                'currency'           => $currency,
                 'transaction_id'     => (string) ($body['transaction_id'] ?? ''),
                 'payment_type'       => (string) ($body['payment_type'] ?? 'qris'),
             ];
@@ -182,26 +208,47 @@ class MidtransService
         }
 
         $cek = $this->cekStatusTransaksi((string) $pesanan['kode']);
-        if (empty($cek['lunas'])) {
+        if (empty($cek['lunas']) || empty($cek['ok'])) {
             return $pesanan;
         }
 
-        $pesananModel    = new PesananModel();
+        // Validasi nominal pembayaran, mata uang, dan fraud_status (untuk capture)
+        $grossInt = (int) round((float) ($cek['gross_amount'] ?? 0));
+        $currency = strtoupper((string) ($cek['currency'] ?? 'IDR'));
+        if ($grossInt !== (int) $pesanan['total'] || ($currency !== '' && $currency !== 'IDR')) {
+            log_message('warning', 'Midtrans sync nominal/currency tidak cocok untuk {kode}', ['kode' => $pesanan['kode']]);
+
+            return $pesanan;
+        }
+
+        if (($cek['transaction_status'] ?? '') === 'capture' && ($cek['fraud_status'] ?? '') !== '' && $cek['fraud_status'] !== 'accept') {
+            return $pesanan;
+        }
+
+        $db              = \Config\Database::connect();
         $pembayaranModel = new PembayaranModel();
 
-        $pesananModel->update($pesanan['id'], ['status' => PesananModel::STATUS_DIBAYAR]);
-        $pesanan['status'] = PesananModel::STATUS_DIBAYAR;
+        $db->transStart();
+        $db->table('pesanan')
+            ->where('id', (int) $pesanan['id'])
+            ->where('status', PesananModel::STATUS_MENUNGGU)
+            ->update(['status' => PesananModel::STATUS_DIBAYAR]);
 
-        if (! $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id'])) {
-            $pembayaranModel->insert([
-                'pesanan_id'           => (int) $pesanan['id'],
-                'id_transaksi_gateway' => ($cek['transaction_id'] ?? '') !== '' ? $cek['transaction_id'] : null,
-                'metode'               => $cek['payment_type'] ?? 'qris',
-                'jumlah'               => (int) $pesanan['total'],
-                'status'               => 'Lunas',
-                'dibayar_pada'         => date('Y-m-d H:i:s'),
-            ]);
+        if ($db->affectedRows() === 1) {
+            $pesanan['status'] = PesananModel::STATUS_DIBAYAR;
+
+            if (! $pembayaranModel->cariBerdasarkanPesanan((int) $pesanan['id'])) {
+                $pembayaranModel->insert([
+                    'pesanan_id'           => (int) $pesanan['id'],
+                    'id_transaksi_gateway' => ($cek['transaction_id'] ?? '') !== '' ? $cek['transaction_id'] : null,
+                    'metode'               => $cek['payment_type'] ?? 'qris',
+                    'jumlah'               => (int) $pesanan['total'],
+                    'status'               => 'Lunas',
+                    'dibayar_pada'         => date('Y-m-d H:i:s'),
+                ]);
+            }
         }
+        $db->transComplete();
 
         return $pesanan;
     }

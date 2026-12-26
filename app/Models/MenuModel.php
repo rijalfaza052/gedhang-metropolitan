@@ -40,15 +40,21 @@ class MenuModel extends Model
     }
     public function resolusiFoto(array $menu): array
     {
-        if (! empty($menu['foto_url']) && is_file(FCPATH . $menu['foto_url'])) {
-            return ['path' => (string) $menu['foto_url'], 'fallback' => false];
+        $fotoUrl = (string) ($menu['foto_url'] ?? '');
+        if ($fotoUrl !== '' && ! str_contains($fotoUrl, '..') && ! str_starts_with($fotoUrl, '/') && ! str_starts_with($fotoUrl, '\\')) {
+            $fcReal   = realpath(FCPATH);
+            $fileReal = realpath(FCPATH . $fotoUrl);
+            if ($fcReal !== false && $fileReal !== false && str_starts_with($fileReal, $fcReal . DIRECTORY_SEPARATOR) && is_file($fileReal)) {
+                return ['path' => $fotoUrl, 'fallback' => false];
+            }
         }
 
-        $slug      = strtolower((string) preg_replace('/\s+/', '-', trim($menu['nama'])));
-        $fileMenu  = "assets/images/menu/{$slug}.webp";
-        $fileDasar = 'assets/images/menu/' . strtolower($menu['kelompok']) . '.webp';
+        $slug         = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(trim((string) ($menu['nama'] ?? '')))), '-');
+        $kelompokSlug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(trim((string) ($menu['kelompok'] ?? '')))), '-');
+        $fileMenu     = "assets/images/menu/{$slug}.webp";
+        $fileDasar    = "assets/images/menu/{$kelompokSlug}.webp";
 
-        if (is_file(FCPATH . $fileMenu)) {
+        if ($slug !== '' && is_file(FCPATH . $fileMenu)) {
             return ['path' => $fileMenu, 'fallback' => false];
         }
 

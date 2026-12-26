@@ -60,7 +60,7 @@ class Struk extends BaseController
             . "Kode: {$pesanan['kode']}\n"
             . 'Status: ' . ($sudahLunas ? 'LUNAS' : $pesanan['status']) . "\n"
             . "Nama: {$pesanan['nama_pemesan']}\n"
-            . 'Pengambilan: ' . ($pesanan['cara_ambil'] === 'gosend' ? 'Diantar GoSend' : 'Ambil di Tempat') . "\n"
+            . 'Pengambilan: Ambil di Tempat' . "\n"
             . (! empty($pesanan['alamat_kirim']) ? "Info: {$pesanan['alamat_kirim']}\n" : '')
             . "\nRincian:\n" . implode("\n", $barisItem) . "\n\n"
             . 'Total: Rp' . number_format((int) $pesanan['total'], 0, ',', '.');

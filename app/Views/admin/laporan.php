@@ -82,7 +82,7 @@
                                 <td class="px-4 py-3 font-bold tabular-nums"><?= esc($d['kode']) ?></td>
                                 <td class="px-4 py-3 tabular-nums"><?= esc(substr((string) $d['dibuat_pada'], 0, 16)) ?></td>
                                 <td class="px-4 py-3 font-semibold"><?= esc($d['nama_pemesan']) ?></td>
-                                <td class="px-4 py-3"><?= $d['cara_ambil'] === 'gosend' ? 'GoSend' : 'Ambil' ?></td>
+                                <td class="px-4 py-3">Ambil di Tempat</td>
                                 <td class="px-4 py-3 max-w-xs"><?= esc((string) ($d['alamat_kirim'] ?? '-')) ?></td>
                                 <td class="px-4 py-3 font-bold tabular-nums">Rp<?= number_format((int) $d['total'], 0, ',', '.') ?></td>
                                 <td class="px-4 py-3"><?= esc($d['status']) ?></td>

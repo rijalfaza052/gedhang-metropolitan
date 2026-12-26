@@ -41,13 +41,15 @@
                     ? implode(', ', $pesanan['ringkasan_item'])
                     : 'Pesanan Gedhang Metropolitan';
                 ?>
-                <article class="bg-white dark:bg-[#2B150A] border border-[#E8D7B6] dark:border-white/12 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <article data-order-card="<?= esc($pesanan['kode']) ?>"
+                         class="bg-white dark:bg-[#2B150A] border border-[#E8D7B6] dark:border-white/12 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="space-y-2 min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-bold text-sm sm:text-base text-[#3B1B0B] dark:text-white tabular-nums">
                                 <?= esc($pesanan['kode']) ?>
                             </span>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold <?= esc($pesanan['badge_class']) ?>">
+                            <span data-order-badge
+                                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors <?= esc($pesanan['badge_class']) ?>">
                                 <?= esc($pesanan['status_label']) ?>
                             </span>
                         </div>
@@ -65,13 +67,16 @@
 
                         <p class="text-xs text-[#6B3F1D] dark:text-white/70">
                             Metode: <strong class="text-[#3B1B0B] dark:text-white"><?= esc($pesanan['metode_label']) ?></strong>
-                            <?php if (! empty($pesanan['alamat_singkat'])): ?>
-                                &middot; <?= esc($pesanan['alamat_singkat']) ?>
-                            <?php endif; ?>
                         </p>
+
+                        <div class="w-full h-1.5 rounded-full bg-[#3B1B0B]/10 dark:bg-white/10 overflow-hidden pt-0">
+                            <div data-order-progress
+                                 class="h-full rounded-full bg-[#FFC21A] transition-all duration-500"
+                                 style="width: <?= (int) ($pesanan['progress'] ?? 20) ?>%;"></div>
+                        </div>
                     </div>
 
-                    <div class="shrink-0 sm:pl-3">
+                    <div class="shrink-0 sm:pl-3" data-order-action>
                         <?php if ($pesanan['aksi'] === 'bayar'): ?>
                             <a href="<?= site_url('pesanan/' . $pesanan['kode'] . '/bayar') ?>"
                                class="w-full sm:w-auto inline-flex items-center justify-center min-h-[42px] px-5 py-2 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm transition-colors">
@@ -89,4 +94,82 @@
         </div>
     <?php endif; ?>
 </section>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<?php if (! empty($daftarPesanan)): ?>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const POLL_URL = <?= json_encode(site_url('monitoring-pesanan/polling')) ?>;
+    let hasAktif = <?= ! empty($hasAktif) ? 'true' : 'false' ?>;
+    let timer = null;
+
+    const btnBayarClass = 'w-full sm:w-auto inline-flex items-center justify-center min-h-[42px] px-5 py-2 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm transition-colors';
+    const btnStrukClass = 'w-full sm:w-auto inline-flex items-center justify-center min-h-[42px] px-5 py-2 rounded-full border-2 border-[#3B1B0B]/25 dark:border-white/25 bg-transparent hover:bg-[#FFF9EC] dark:hover:bg-[#3B1B0B] text-[#3B1B0B] dark:text-white font-bold text-sm transition-colors';
+
+    const updateCard = (item) => {
+        const card = document.querySelector(`[data-order-card="${item.kode}"]`);
+        if (!card) return;
+
+        const badge = card.querySelector('[data-order-badge]');
+        if (badge) {
+            badge.textContent = item.status_label;
+            badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors ${item.badge_class}`;
+        }
+
+        const progress = card.querySelector('[data-order-progress]');
+        if (progress) {
+            progress.style.width = `${Number(item.progress || 0)}%`;
+        }
+
+        const actionWrap = card.querySelector('[data-order-action]');
+        if (actionWrap) {
+            const link = actionWrap.querySelector('a');
+            if (link) {
+                link.href = item.url_aksi;
+                link.textContent = item.label_aksi;
+                link.className = item.aksi === 'bayar' ? btnBayarClass : btnStrukClass;
+            }
+        }
+    };
+
+    const stopPolling = () => {
+        if (timer) {
+            window.clearInterval(timer);
+            timer = null;
+        }
+    };
+
+    const pollStatus = async () => {
+        if (document.hidden || !hasAktif) return;
+        try {
+            const res = await fetch(POLL_URL, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || !data.ok) return;
+
+            (data.items || []).forEach(updateCard);
+            hasAktif = Boolean(data.has_aktif);
+            if (!hasAktif) {
+                stopPolling();
+            }
+        } catch (e) {}
+    };
+
+    const startPolling = () => {
+        if (!hasAktif || timer) return;
+        timer = window.setInterval(pollStatus, 15000);
+    };
+
+    startPolling();
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && hasAktif) {
+            pollStatus();
+        }
+    });
+});
+</script>
+<?php endif; ?>
 <?= $this->endSection() ?>

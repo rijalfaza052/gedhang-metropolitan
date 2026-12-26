@@ -160,6 +160,15 @@ class App extends BaseConfig
      */
     public bool $forceGlobalSecureRequests = false;
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        if (defined('ENVIRONMENT') && ENVIRONMENT === 'production') {
+            $this->forceGlobalSecureRequests = true;
+        }
+    }
+
     /**
      * --------------------------------------------------------------------------
      * Reverse Proxy IPs

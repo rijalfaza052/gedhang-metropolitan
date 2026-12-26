@@ -25,14 +25,14 @@ class Auth extends BaseController
         $password = (string) $this->request->getPost('password');
 
         if ($username === '' || $password === '') {
-            return redirect()->back()->withInput()->with('error', 'Username dan password wajib diisi.');
+            return redirect()->back()->with('error', 'Username dan password wajib diisi.');
         }
 
         $adminModel = new AdminModel();
         $admin      = $adminModel->cariDenganUsername($username);
 
         if (! $admin || ! password_verify($password, (string) $admin['password_hash'])) {
-            return redirect()->back()->withInput()->with('error', 'Username atau password salah.');
+            return redirect()->back()->with('error', 'Username atau password salah.');
         }
 
         session()->regenerate(true);

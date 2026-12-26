@@ -26,9 +26,7 @@
                 </div>
                 <div>
                     <dt class="text-xs text-[#6B3F1D]">Metode Pengambilan</dt>
-                    <dd class="font-bold text-[#3B1B0B]">
-                        <?= $pesanan['cara_ambil'] === 'gosend' ? 'Diantar GoSend' : 'Ambil di Tempat' ?>
-                    </dd>
+                    <dd class="font-bold text-[#3B1B0B]">Ambil di Tempat</dd>
                 </div>
                 <?php if (! empty($pesanan['alamat_kirim'])): ?>
                     <div class="sm:col-span-2">
@@ -67,15 +65,9 @@
                 </div>
             </div>
 
-            <?php if ($pesanan['cara_ambil'] === 'gosend'): ?>
-                <p class="text-xs text-[#6B3F1D] dark:text-white/70 bg-[#FFF9EC] dark:bg-[#1E0E06] border border-[#E8D7B6] dark:border-white/12 rounded-xl p-3">
-                    Catatan: Total di atas adalah harga produk. Ongkos kirim GoSend dikoordinasikan terpisah melalui WhatsApp outlet.
-                </p>
-            <?php endif; ?>
-
             <?php if (! $sudahLunas && $pesanan['status'] === 'Menunggu Pembayaran'): ?>
-                <div class="rounded-xl border border-[#EAB308] bg-[#FFF9EC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
-                    <p class="text-xs sm:text-sm text-[#3B1B0B]">
+                <div class="rounded-xl border border-[#EAB308] bg-[#FFF9EC] dark:bg-[#1E0E06] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+                    <p class="text-xs sm:text-sm text-[#3B1B0B] dark:text-white">
                         Sudah menyelesaikan pembayaran QRIS tapi status belum berubah?
                     </p>
                     <button type="button"
@@ -88,61 +80,33 @@
 
             <?php if ($sudahLunas): ?>
                 <div class="rounded-xl border border-[#FFC21A]/50 bg-[#FFF9EC] dark:bg-[#1E0E06] p-4 text-xs sm:text-sm text-[#3B1B0B] dark:text-white print:hidden">
-                    <p class="font-bold text-[#881313] dark:text-[#FFC21A]">Langkah Terakhir (Wajib):</p>
-                    <p class="mt-1">Klik tombol <strong>Kirim ke WhatsApp Outlet</strong> di bawah agar pesananmu langsung diproses oleh admin.</p>
+                    <p class="font-bold text-[#881313] dark:text-[#FFC21A]">Pembayaran Berhasil!</p>
+                    <p class="mt-1">Pesananmu otomatis masuk ke antrian outlet. Pantau progresnya di halaman <strong>Monitoring</strong> hingga siap diambil di outlet.</p>
                 </div>
             <?php endif; ?>
 
             <!-- Tombol Aksi (Tersembunyi saat Print/PDF) -->
             <div class="flex flex-col sm:flex-row gap-3 pt-2 print:hidden">
-                <a href="<?= esc($urlWa) ?>"
-                   id="btn-wa-admin"
-                   target="_blank"
-                   rel="noopener noreferrer"
+                <a href="<?= site_url('monitoring-pesanan') ?>"
                    class="flex-1 inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-full bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B] font-bold text-sm sm:text-base transition-colors">
-                    Kirim ke WhatsApp Outlet
+                    Pantau di Monitoring
                 </a>
                 <button type="button"
                         onclick="window.print()"
-                        class="inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-full border-2 border-[#3B1B0B] hover:bg-[#3B1B0B] hover:text-[#FFF1D6] text-[#3B1B0B] font-bold text-sm transition-colors">
+                        class="inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-full border-2 border-[#3B1B0B] dark:border-white/25 hover:bg-[#3B1B0B] hover:text-[#FFF1D6] text-[#3B1B0B] dark:text-white font-bold text-sm transition-colors">
                     Unduh / Cetak Struk
                 </button>
             </div>
 
-            <?php if ($sudahLunas): ?>
-                <p id="info-auto-wa" class="text-xs text-center text-[#6B3F1D] dark:text-white/70 print:hidden">
-                    Pembayaran LUNAS. Mengarahkan ke WhatsApp admin dalam <span id="hitung-mundur-wa" class="font-bold">2</span> detik...
-                </p>
-                <script>
-                    document.addEventListener('DOMContentLoaded', () => {
-                        const key = 'gm_auto_wa_' + <?= json_encode($pesanan['kode']) ?>;
-                        const btnWa = document.getElementById('btn-wa-admin');
-                        const infoEl = document.getElementById('info-auto-wa');
-                        if (!btnWa || !btnWa.href) return;
-
-                        try {
-                            if (sessionStorage.getItem(key)) {
-                                if (infoEl) infoEl.textContent = 'Klik tombol di atas untuk mengirim rincian pesanan ke WhatsApp admin.';
-                                return;
-                            }
-                            sessionStorage.setItem(key, '1');
-                        } catch (e) {}
-
-                        let sisa = 2;
-                        const timer = setInterval(() => {
-                            sisa -= 1;
-                            if (sisa > 0) {
-                                const angkaEl = document.getElementById('hitung-mundur-wa');
-                                if (angkaEl) angkaEl.textContent = String(sisa);
-                            } else {
-                                clearInterval(timer);
-                                if (infoEl) infoEl.textContent = 'Membuka WhatsApp...';
-                                window.location.href = btnWa.href;
-                            }
-                        }, 1000);
-                    });
-                </script>
-            <?php endif; ?>
+            <p class="text-xs text-center text-[#6B3F1D] dark:text-white/60 print:hidden">
+                Ada kendala?
+                <a href="<?= esc($urlWa) ?>"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="underline font-semibold text-[#881313] dark:text-[#FFC21A] hover:opacity-80">
+                    Hubungi Outlet
+                </a>
+            </p>
         </div>
     </div>
 </section>
