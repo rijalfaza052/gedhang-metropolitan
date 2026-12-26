@@ -75,8 +75,11 @@ class Keranjang extends BaseController
         $jumlah = (int) $this->request->getPost('jumlah');
 
         $this->cartService->ubahJumlah($key, $jumlah);
+        $pesan = $jumlah <= 0
+            ? 'Item berhasil dihapus dari keranjang.'
+            : 'Jumlah item diperbarui.';
 
-        return redirect()->to(site_url('keranjang'))->with('sukses', 'Jumlah item diperbarui.');
+        return redirect()->to(site_url('keranjang'))->with('sukses', $pesan);
     }
 
     public function hapus(): RedirectResponse

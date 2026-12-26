@@ -94,7 +94,7 @@
                                     <?= $aktif ? 'Tersedia' : 'Habis' ?>
                                 </span>
                             </td>
-                            <td class="px-4 py-3.5 min-w-[150px]" style="background-color: #fff;">
+                            <td class="px-4 py-3.5 min-w-[150px] bg-white">
                                 <div class="flex flex-col gap-2 w-full">
                                     <button type="button"
                                             data-btn-edit="<?= (int) $m['id'] ?>"

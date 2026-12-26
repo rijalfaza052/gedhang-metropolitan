@@ -18,7 +18,7 @@ $routes->get('/pesanan/(:segment)/status', 'Pesanan::status/$1');
 $routes->post('/webhook/midtrans', 'Webhook::midtrans');
 $routes->get('/struk/(:segment)', 'Struk::index/$1');
 $routes->get('/admin/login', 'Admin\Auth::login');
-$routes->post('/admin/login', 'Admin\Auth::prosesLogin');
+$routes->post('/admin/login', 'Admin\Auth::prosesLogin', ['filter' => 'throttle']);
 $routes->post('/admin/logout', 'Admin\Auth::logout');
 $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->get('/', 'Admin\Dashboard::index');

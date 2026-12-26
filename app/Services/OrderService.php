@@ -145,6 +145,12 @@ class OrderService
                 'status'       => PesananModel::STATUS_MENUNGGU,
             ], true);
 
+            if (! $pesananId) {
+                $db->transRollback();
+
+                return ['ok' => false, 'pesan' => 'Pesanan gagal disimpan. Silakan coba beberapa saat lagi.'];
+            }
+
             foreach ($detailSiapSimpan as $baris) {
                 $baris['pesanan_id'] = (int) $pesananId;
                 $this->detailModel->insert($baris);

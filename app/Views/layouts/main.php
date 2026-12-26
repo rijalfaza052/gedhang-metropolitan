@@ -33,7 +33,11 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
         Langsung ke konten utama
     </a>
 
-    <header class="sticky top-0 z-50 bg-[#46210B]/95 dark:bg-[#1E0E06]/95 backdrop-blur border-b border-[#3B1B0B]/30 dark:border-white/12 text-[#FFC21A] dark:text-white print:hidden">
+    <?php if (! empty($headerDark)): ?>
+    <header id="site-header" data-header-transparent="true" class="fixed top-0 inset-x-0 z-50 bg-transparent border-b-0 text-[#FFC21A] dark:text-white transition-all duration-300 print:hidden">
+    <?php else: ?>
+    <header id="site-header" class="sticky top-0 z-50 bg-[#46210B]/95 dark:bg-[#1E0E06]/95 backdrop-blur border-b border-[#3B1B0B]/30 dark:border-white/12 text-[#FFC21A] dark:text-white transition-all duration-300 print:hidden">
+    <?php endif; ?>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="<?= site_url('/') ?>" class="flex items-center gap-2.5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#FFC21A] rounded-lg">
                 <span class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#881313] shrink-0 bg-[#FFC21A]">
@@ -135,7 +139,7 @@ $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
             </div>
             <div>
                 <p class="font-semibold text-base text-[#FFC21A] dark:text-white">Pesan Antar &amp; Bantuan</p>
-                <p class="mt-2 text-sm text-white/80 dark:text-white/70">WhatsApp Outlet: +62-888-488-94-23</p>
+                <p class="mt-2 text-sm text-white/80 dark:text-white/70">WhatsApp Outlet: +<?= esc($toko['no_wa']) ?></p>
                 <a href="https://wa.me/<?= esc($toko['no_wa']) ?>"
                    target="_blank"
                    rel="noopener noreferrer"

@@ -2,22 +2,33 @@
 
 <?= $this->section('content') ?>
 <!-- Bagian 1: Hero Dark Cocoa dengan 3D Nugget Box Asli -->
-<section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center min-h-[460px] sm:min-h-[500px] md:min-h-[540px] lg:min-h-[580px]">
-    <!-- Background 3D Box Photo: Full-Bleed di Mobile, Porsi 72% Sisi Kanan di Desktop agar Tidak Nge-Zoom -->
-    <div class="absolute inset-0 md:left-auto md:right-0 md:w-[72%] pointer-events-none" aria-hidden="true">
+<section data-hero-section class="relative overflow-hidden bg-gradient-to-b from-[#46210B] to-[#5C2E11] text-[#FFF1D6] flex items-center min-h-[500px] sm:min-h-[540px] md:min-h-[580px] lg:min-h-[620px]">
+    <!-- Background 3D Box Photo: Full-Bleed di Mobile, Porsi 72% Sisi Kanan di Desktop dengan Mask Transparan Tanpa Garis Sambungan -->
+    <div class="hidden md:block absolute inset-y-0 right-0 w-[72%] pointer-events-none"
+         aria-hidden="true"
+         style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 40%, black 100%); mask-image: linear-gradient(to right, transparent 0%, black 40%, black 100%);">
         <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
              alt=""
              width="1200"
              height="900"
              fetchpriority="high"
              decoding="async"
-             class="w-full h-full object-cover object-[72%_center] md:object-center">
-        <!-- Overlay Gradasi Halus: Keterbacaan Mobile + Transisi Menyatu ke Kiri di Desktop -->
-        <div class="absolute inset-0 bg-gradient-to-r from-[#1E0E06]/95 via-[#1E0E06]/80 to-[#1E0E06]/40 md:from-[#46210B] md:via-[#46210B]/35 md:to-transparent dark:md:from-[#1E0E06] dark:md:via-[#1E0E06]/40 dark:md:to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#1E0E06]/85 via-transparent to-[#1E0E06]/45 md:from-[#46210B]/40 md:via-transparent md:to-transparent dark:md:from-[#1E0E06]/50"></div>
+             data-hero-parallax-img
+             class="w-full h-full object-cover object-center scale-[1.06] transition-transform duration-300 ease-out will-change-transform">
+    </div>
+    <div class="md:hidden absolute inset-0 pointer-events-none" aria-hidden="true">
+        <img src="<?= base_url('assets/images/hero-gedhang-box.webp') ?>"
+             alt=""
+             width="1200"
+             height="900"
+             fetchpriority="high"
+             decoding="async"
+             class="w-full h-full object-cover object-[72%_center]">
+        <div class="absolute inset-0 bg-gradient-to-r from-[#1E0E06]/95 via-[#1E0E06]/80 to-[#1E0E06]/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1E0E06]/85 via-transparent to-[#1E0E06]/45"></div>
     </div>
 
-    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-14 sm:pb-14 md:py-16 lg:py-20 w-full">
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-12 sm:pt-28 sm:pb-14 md:pt-28 md:pb-16 lg:pt-32 lg:pb-20 w-full">
         <div class="grid gap-8 md:grid-cols-12 md:items-center">
             <!-- Kiri: Tipografi, Status, & CTA -->
             <div class="md:col-span-6 space-y-4">

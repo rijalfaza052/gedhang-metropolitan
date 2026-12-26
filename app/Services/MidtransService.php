@@ -83,6 +83,7 @@ class MidtransService
                     ],
                     'json'        => $payload,
                     'http_errors' => false,
+                    // Saat rilis produksi, pastikan MIDTRANS_IS_PRODUCTION=true agar verifikasi SSL selalu aktif.
                     'verify'      => $this->isProduction,
                     'timeout'     => 8,
                 ]);
