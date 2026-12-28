@@ -143,7 +143,15 @@
             <button type="button" data-modal-close class="text-2xl text-[#6B3F1D] hover:text-[#3B1B0B]">×</button>
         </div>
 
-        <form id="form-modal-tambah" action="<?= site_url('admin/menu/tambah') ?>" method="post" enctype="multipart/form-data" class="space-y-4">
+        <form id="form-modal-tambah"
+              action="<?= site_url('admin/menu/tambah') ?>"
+              method="post"
+              enctype="multipart/form-data"
+              data-confirm-title="Tambah Menu Baru"
+              data-confirm-message="Buat menu baru dengan data ini?"
+              data-confirm-ok="Ya, Buat"
+              data-confirm-variant="primary"
+              class="space-y-4">
             <?= csrf_field() ?>
 
             <div class="grid gap-3 sm:grid-cols-2">
@@ -222,7 +230,14 @@
             <button type="button" data-modal-close class="text-2xl text-[#6B3F1D] hover:text-[#3B1B0B]">×</button>
         </div>
 
-        <form id="form-modal-edit" method="post" enctype="multipart/form-data" class="space-y-4">
+        <form id="form-modal-edit"
+              method="post"
+              enctype="multipart/form-data"
+              data-confirm-title="Simpan Perubahan Menu"
+              data-confirm-message="Simpan perubahan menu ini?"
+              data-confirm-ok="Ya, Simpan"
+              data-confirm-variant="primary"
+              class="space-y-4">
             <?= csrf_field() ?>
 
             <div class="grid gap-3 sm:grid-cols-2">

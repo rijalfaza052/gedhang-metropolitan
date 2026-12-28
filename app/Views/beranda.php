@@ -31,13 +31,13 @@
         <div class="grid gap-8 md:grid-cols-12 md:items-center">
             <!-- Kiri: Tipografi, Status, & CTA -->
             <div class="md:col-span-6 space-y-4">
-                <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium bg-black/35 backdrop-blur-sm border border-white/15 whitespace-nowrap <?= $statusToko['buka'] ? 'text-emerald-200' : 'text-amber-100' ?>">
-                    <span class="w-2 h-2 rounded-full shrink-0 <?= $statusToko['buka'] ? 'bg-emerald-400' : 'bg-rose-400' ?>"></span>
+                <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap <?= $statusToko['buka'] ? 'bg-black/35 backdrop-blur-sm border border-white/15 text-emerald-200' : 'bg-[#881313] text-white border border-[#881313]' ?>">
+                    <span class="w-2 h-2 rounded-full shrink-0 <?= $statusToko['buka'] ? 'bg-emerald-400' : 'bg-white' ?>"></span>
                     <span>
                         <?php if ($statusToko['buka']): ?>
                             Buka Sekarang &middot; s/d <?= esc(str_replace(':', '.', \App\Services\JamBukaService::JAM_TUTUP)) ?> WIB
                         <?php else: ?>
-                            Tutup &middot; Buka <?= esc(str_replace('-', '–', (string) ($pengaturan['jam_buka'] ?? '14.00–21.30 WIB'))) ?>
+                            Outlet Tutup &middot; Buka <?= esc(str_replace('-', '–', (string) ($pengaturan['jam_buka'] ?? '14.00–21.30 WIB'))) ?>
                         <?php endif; ?>
                     </span>
                 </div>

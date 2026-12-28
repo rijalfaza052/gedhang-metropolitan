@@ -79,7 +79,13 @@
                 <?php if (empty($statusTujuan)): ?>
                     <p class="text-sm text-[#6B3F1D]">Pesanan sudah berada di status akhir (<?= esc($pesanan['status']) ?>).</p>
                 <?php else: ?>
-                    <form action="<?= site_url('admin/pesanan/' . $pesanan['id'] . '/status') ?>" method="post" class="space-y-3">
+                    <form action="<?= site_url('admin/pesanan/' . $pesanan['id'] . '/status') ?>"
+                          method="post"
+                          data-confirm-title="Simpan Perubahan Status"
+                          data-confirm-message="Simpan perubahan pesanan ini?"
+                          data-confirm-ok="Ya, Simpan"
+                          data-confirm-variant="primary"
+                          class="space-y-3">
                         <?= csrf_field() ?>
                         <select name="status" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E8D7B6] bg-[#FFF9EC] text-sm font-semibold">
                             <?php foreach ($statusTujuan as $st): ?>

@@ -79,6 +79,7 @@
                                     <button type="submit"
                                             name="jumlah"
                                             value="<?= max(0, (int) $item['jumlah'] - 1) ?>"
+                                            <?= (int) $item['jumlah'] === 1 ? 'data-cart-qty-zero data-item-name="' . esc($item['menu'], 'attr') . '"' : '' ?>
                                             aria-label="Kurangi jumlah <?= esc($item['menu']) ?>"
                                             class="w-11 h-11 flex items-center justify-center bg-white hover:bg-[#FFF9EC] font-bold text-[#3B1B0B] dark:bg-[#1E0E06] dark:text-white dark:hover:bg-[#3B1B0B]">
                                         -
@@ -95,7 +96,10 @@
                                     </button>
                                 </form>
 
-                                <form action="<?= site_url('keranjang/hapus') ?>" method="post">
+                                <form action="<?= site_url('keranjang/hapus') ?>"
+                                      method="post"
+                                      data-cart-confirm-delete
+                                      data-item-name="<?= esc($item['menu'], 'attr') ?>">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="key" value="<?= esc($item['key']) ?>">
                                     <button type="submit"
@@ -180,7 +184,7 @@
 
                         <button type="submit"
                                 <?= $statusToko['buka'] ? '' : 'disabled' ?>
-                                class="w-full min-h-[48px] px-5 py-3 rounded-full font-bold text-sm sm:text-base transition-colors <?= $statusToko['buka'] ? 'bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B]' : 'bg-[#FFC21A]/80 text-[#3B1B0B] cursor-not-allowed' ?>">
+                                class="w-full min-h-[48px] px-5 py-3 rounded-full font-bold text-sm sm:text-base transition-colors <?= $statusToko['buka'] ? 'bg-[#FFC21A] hover:bg-[#EAB308] text-[#3B1B0B]' : 'bg-[#881313] text-white border border-[#881313] cursor-not-allowed' ?>">
                             <?= $statusToko['buka'] ? 'Lanjut ke Pembayaran QRIS' : 'Outlet Tutup (' . esc($pengaturan['jam_buka']) . ')' ?>
                         </button>
                     </form>
@@ -189,6 +193,42 @@
         </div>
     <?php endif; ?>
 </section>
+<!-- Modal Konfirmasi Hapus Item Keranjang -->
+<div id="cart-confirm-modal"
+     class="hidden fixed inset-0 z-[90] items-center justify-center p-4"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="cart-confirm-title">
+    <div data-cart-modal-close class="absolute inset-0 bg-[#1E0E06]/70 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-sm rounded-2xl border border-[#E8D7B6] dark:border-white/12 bg-white dark:bg-[#2B150A] p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-start justify-between gap-3">
+            <h2 id="cart-confirm-title" class="text-base sm:text-lg font-bold text-[#3B1B0B] dark:text-white">
+                Hapus Item?
+            </h2>
+            <button type="button"
+                    data-cart-modal-close
+                    aria-label="Tutup konfirmasi"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-full text-xl leading-none text-[#6B3F1D] dark:text-white/70 hover:bg-[#FFF9EC] dark:hover:bg-[#3B1B0B]">
+                &times;
+            </button>
+        </div>
+        <p id="cart-confirm-message" class="text-sm text-[#6B3F1D] dark:text-white/80 leading-relaxed">
+            Hapus menu ini dari keranjang?
+        </p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button"
+                    data-cart-modal-close
+                    class="min-h-[44px] px-4 py-2 rounded-full border border-[#E8D7B6] dark:border-white/20 bg-[#FFF9EC] dark:bg-[#1E0E06] hover:bg-[#FFF4C4] dark:hover:bg-[#3B1B0B] text-sm font-bold text-[#3B1B0B] dark:text-white transition-colors">
+                Batal
+            </button>
+            <button type="button"
+                    id="cart-confirm-ok"
+                    class="min-h-[44px] px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-sm font-bold text-white transition-colors">
+                Ya, Hapus
+            </button>
+        </div>
+    </div>
+</div>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>

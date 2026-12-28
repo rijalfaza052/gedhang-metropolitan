@@ -9,7 +9,7 @@
         <p class="mt-3 text-[#6B3F1D]">
             Jam Operasional: <?= esc($status['jam_operasional']) ?> | Waktu Server: <?= esc($status['waktu_wib']) ?>
         </p>
-        <p class="mt-4 inline-flex items-center px-4 py-2 rounded-xl font-semibold <?= $status['buka'] ? 'bg-[#FACC15] text-[#3B1D0A]' : 'bg-[#881313] text-white' ?>">
+        <p class="mt-4 inline-flex items-center px-4 py-2 rounded-xl font-semibold <?= $status['buka'] ? 'bg-[#FACC15] text-[#3B1D0A]' : 'bg-[#881313] text-white border border-[#881313]' ?>">
             <?= $status['buka'] ? 'BUKA (Bisa Pesan)' : 'TUTUP (Di Luar Jam Operasional)' ?>
         </p>
     </div>
