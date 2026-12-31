@@ -32,7 +32,7 @@ class PengaturanModel extends Model
             'nama_toko'     => 'Gedhang Metropolitan',
             'alamat'        => 'Jln Ketintang Baru 3 No. 36',
             'jam_buka'      => '14.00-21.30 WIB',
-            'no_wa'         => '628884889423',
+            'no_wa'         => '6281234567890',
             'info_aplikasi' => 'Tersedia juga di GoFood, GrabFood, dan ShopeeFood',
         ];
     }

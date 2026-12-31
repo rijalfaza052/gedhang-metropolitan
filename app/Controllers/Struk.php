@@ -40,7 +40,7 @@ class Struk extends BaseController
         ], true);
 
         $dataDasar = $this->dataLayoutDasar('Struk Pesanan ' . $pesanan['kode'] . ' - Gedhang Metropolitan');
-        $noWa      = preg_replace('/[^0-9]/', '', (string) ($dataDasar['pengaturan']['no_wa'] ?? '628884889423'));
+        $noWa      = preg_replace('/[^0-9]/', '', (string) ($dataDasar['pengaturan']['no_wa'] ?? '6281234567890'));
 
         $barisItem = [];
         foreach ($detail as $row) {
